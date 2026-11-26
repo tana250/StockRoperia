@@ -5,9 +5,9 @@ from .Cruds.egresosRopa import EgresosRopaAPI
 from .Cruds.ingresos import IngresosRopaAPI
 from .Cruds.personalRopaActiva import PersonalRopaActivaAPI
 from .Cruds.personalRopaInactiva import PersonalRopaInactivaAPI
-from .Cruds.ropa import RopaAPI
+from .Cruds.tiposRopaAsignados import TiposRopaAsignadosAPI
 from .database import init_db
-from .Modelos import Personal, Proveedores, TiposRopa
+from .Modelos import Lotes, Personal, Proveedores, TiposRopa, Ropa
 
 def create_app(config=None):
     app = Flask(__name__)
@@ -21,17 +21,19 @@ def create_app(config=None):
     register_api(app, Personal, "personal")
     register_api(app, Proveedores, "proveedores")
     register_api(app, TiposRopa, "tipos-ropa")
+    register_api(app, Lotes, "lotes")
+    register_api(app, Ropa, "ropa")
 
-    # Ropa (modelo con relaciones: TiposRopa e IngresosRopa).
+    # TiposRopaAsignados (modelo con relaciones: TiposRopa y Ropa).
     app.add_url_rule(
-        "/ropa/",
-        view_func=RopaAPI.as_view("ropa-group"),
+        "/tipos-ropa-asignados/",
+        view_func=TiposRopaAsignadosAPI.as_view("tiposRopaAsignados-group"),
         methods=["GET", "POST"],
     )
 
     app.add_url_rule(
-        "/ropa/<int:id>",
-        view_func=RopaAPI.as_view("ropa-item"),
+        "/tipos-ropa-asignados/<int:id>",
+        view_func=TiposRopaAsignadosAPI.as_view("tiposRopaAsignados-item"),
         methods=["GET", "PATCH", "DELETE"],
     )
 

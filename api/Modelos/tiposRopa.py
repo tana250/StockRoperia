@@ -12,7 +12,7 @@ class TiposRopa(Base):
     id: Mapped[int] = MappedColumn(Integer, primary_key=True, autoincrement=True)
     tipo: Mapped[str] = MappedColumn(String(50), nullable=False)
 
-    ropa: Mapped[list["Ropa"]] = relationship(back_populates="tipo")
+    asignados: Mapped[list["TiposRopaAsignados"]] = relationship(back_populates="tipo")
 
     CAMPOS_JSON = ("id", "tipo")
 

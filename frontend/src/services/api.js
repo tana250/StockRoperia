@@ -35,6 +35,15 @@ const servicios = {
       apiFetch(`/ropa/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
     eliminar: (id) => apiFetch(`/ropa/${id}`, { method: 'DELETE' }),
   },
+  tiposRopaAsignados: {
+    listar: () => apiFetch('/tipos-ropa-asignados/'),
+    obtener: (id) => apiFetch(`/tiposRopaAsignados/${id}`),
+    crear: (datos) =>
+      apiFetch('/tipos-ropa-asignados/', { method: 'POST', body: JSON.stringify(datos) }),
+    actualizar: (id, datos) =>
+      apiFetch(`/tipos-ropa-asignados/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
+    eliminar: (id) => apiFetch(`/tipos-ropa-asignados/${id}`, { method: 'DELETE' }),
+  },
   ingresos: {
     listar: () => apiFetch('/ingresos/'),
     obtener: (id) => apiFetch(`/ingresos/${id}`),

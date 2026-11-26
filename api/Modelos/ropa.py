@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import ForeignKey, Integer, String
+from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, MappedColumn, relationship
 
 from ..database import Base
@@ -11,12 +11,11 @@ class Ropa(Base):
 
     id: Mapped[int] = MappedColumn(Integer, primary_key=True, autoincrement=True)
     nombre: Mapped[str] = MappedColumn(String(100), nullable=False)
-    tipoId: Mapped[int] = MappedColumn(Integer, ForeignKey("tiposRopa.id"), nullable=False)
 
-    tipo: Mapped["TiposRopa"] = relationship(back_populates="ropa")
     ingresos: Mapped[list["IngresosRopa"]] = relationship(back_populates="ropa")
+    asignados: Mapped[list["TiposRopaAsignados"]] = relationship(back_populates="ropa")
 
-    CAMPOS_JSON = ("id", "nombre", "tipoId")
+    CAMPOS_JSON = ("id", "nombre")
 
     @classmethod
     def from_json(cls, data: dict) -> "Ropa":
@@ -35,6 +34,4 @@ class Ropa(Base):
         return {
             "id": self.id,
             "nombre": self.nombre,
-            "tipoId": self.tipoId,
-            "tipo": self.tipo.tipo if self.tipo is not None else None,
         }

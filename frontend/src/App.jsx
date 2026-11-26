@@ -1,24 +1,24 @@
 import { useState } from 'react'
-// import EgresosPage from './pages/EgresosPage'
-// import IngresosPage from './pages/IngresosPage'
-// import PersonalPage from './pages/PersonalPage'
-// import PersonalRopaActivaPage from './pages/PersonalRopaActivaPage'
-// import PersonalRopaInactivaPage from './pages/PersonalRopaInactivaPage'
-import ProveedoresPage from './pages/ProveedoresPage'
+import PersonalPage from './pages/PersonalPage'
+
 import RopaPage from './pages/RopaPage'
+import IngresosProveedoresPage from './pages/IngresosProveedoresPage'
+import MainPage from './pages/MainPage'
 
 import './App.css'
 
 function App() {
   const [count, setCount] = useState(0)
 
+  const pages = [
+    { id: 'ropa', titulo: 'Ropa', componente: <RopaPage /> },
+    { id: 'ingresos', titulo: 'Ingresos', componente: <IngresosProveedoresPage /> },
+    { id: 'personal', titulo: 'Personal', componente: <PersonalPage /> },
+  ]
+
   return (
     <>
-      {/* <PersonalPage /> */}
-
-      {/* <ProveedoresPage /> */}
-      <RopaPage />  
-
+      <MainPage pages={pages} />
     </>
   )
 }

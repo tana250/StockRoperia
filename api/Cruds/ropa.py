@@ -2,7 +2,7 @@ from flask import jsonify
 from flask.views import MethodView
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import joinedload, selectinload
+from sqlalchemy.orm import selectinload
 
 from ..database import db_session
 from ..Modelos import Ropa
@@ -18,8 +18,8 @@ class RopaAPI(MethodView):
         return (
             select(Ropa)
             .options(
-                joinedload(Ropa.tipo),
                 selectinload(Ropa.ingresos),
+                selectinload(Ropa.asignados),
             )
         )
 

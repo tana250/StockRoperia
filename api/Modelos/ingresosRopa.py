@@ -13,17 +13,19 @@ class IngresosRopa(Base):
 
     id: Mapped[int] = MappedColumn(Integer, primary_key=True, autoincrement=True)
     fecha: Mapped[date] = MappedColumn(Date, nullable=False)
+    loteId: Mapped[int] = MappedColumn(Integer, ForeignKey("lotes.id"), nullable=False)
     ropaId: Mapped[int] = MappedColumn(Integer, ForeignKey("ropa.id"), nullable=False)
     proveedorId: Mapped[int] = MappedColumn(Integer, ForeignKey("proveedores.id"), nullable=False)
     numero: Mapped[int] = MappedColumn(Integer, nullable=False)
 
     ropa: Mapped["Ropa"] = relationship(back_populates="ingresos")
     proveedor: Mapped["Proveedores"] = relationship(back_populates="ingresos")
+    lote: Mapped["Lotes"] = relationship(back_populates="ingresos")
 
     egresos: Mapped[list["EgresosRopa"]] = relationship(back_populates="ingreso")
     activos: Mapped[list["PersonalRopaActiva"]] = relationship(back_populates="ingreso")
 
-    CAMPOS_JSON = ("id", "fecha", "ropaId", "proveedorId", "numero")
+    CAMPOS_JSON = ("id", "fecha", "loteId", "ropaId", "proveedorId", "numero")
 
     @classmethod
     def from_json(cls, data: dict) -> "IngresosRopa":
@@ -49,7 +51,10 @@ class IngresosRopa(Base):
         return {
             "id": self.id,
             "fecha": self.fecha.isoformat() if self.fecha is not None else None,
+            "loteId": self.loteId,
             "ropaId": self.ropaId,
             "proveedorId": self.proveedorId,
             "numero": self.numero,
+            "ropa": self.ropa.nombre,
+            "proveedor": self.proveedor.nombre
         }

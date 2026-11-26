@@ -3,11 +3,23 @@ import Formulario from '../components/Formulario'
 import ListPage from '../components/ListPage'
 import { useRopa } from '../hooks/useRopa'
 import { useTiposRopa } from '../hooks/useTiposRopa'
+import { useTiposRopaAsignados } from '../hooks/useTiposRopaAsignados'
 
 export default function RopaPage() {
-  const { data: dataRopa, error: errorRopa, refetch: refetchRopa, crear: crearRopa } = useRopa()
-  const { data: dataTiposRopa,  error: errorTipoRopa, refetch: refetchTipoRopa, crear: crearTipoRopa } = useTiposRopa()
+  const { data, loading, error, refetch, crear } = useRopa()
+  const { data: tipos , loading: loadingTipoRopa, error: errorTipoRopa, refetch : refetchTiposRopa, crear: crearTipoRopa} = useTiposRopa()
+  const { data: asignados, loading: loadingAsignados, error: errorAsignados, refetch: refetchAsignados, crear: crearAsignado } = useTiposRopaAsignados()
   const [enviando, setEnviando] = useState(false)
+
+  const handleCrear = async (datos) => {
+    setEnviando(true)
+
+    try {
+      await crear(datos)
+    } finally {
+      setEnviando(false)
+    }
+  }
 
   const handleCrearTipoRopa = async (datos) => {
     setEnviando(true)
@@ -19,68 +31,96 @@ export default function RopaPage() {
     }
   }
 
-  const handleCrearRopa = async (datos) => {
+  const handleCrearAsignacion = async (datos) => {
     setEnviando(true)
 
     try {
-      await crearRopa(datos)
+      await crearAsignado(datos)
     } finally {
       setEnviando(false)
     }
   }
 
-  const opcionesTipoId = (dataTiposRopa || []).map((tipo) => ({
+  const opcionesTipoRopaId = (tipos || []).map((tipo) => ({
     valor: tipo.id,
     etiqueta: tipo.tipo,
   }))
 
+  const opcionesRopaId = (data || []).map((ropa) => ({
+    valor: ropa.id,
+    etiqueta: ropa.nombre,
+  }))
+
   return (
     <div>
-
-      <Formulario
-        titulo="Crear Tipo de Ropa"
-        campos={[
-          { campo: 'tipo', etiqueta: 'Tipo: ', tipo: 'text' },
+      <Formulario 
+        titulo="Crear Tipo Ropa"
+        campos={[ 
+          {campo: 'tipo', etiqueta: 'Tipo: ', tipo: 'text'}
         ]}
         onSubmit={handleCrearTipoRopa}
-        submitLabel="Crear Tipo de Ropa"
+        submitLabel="Crear tipo Ropa"
         enviando={enviando}
       />
 
       <ListPage
-        titulo="Tipos de Ropa"
-        items={dataTiposRopa}
+        titulo="Tipo Ropa"
+        items={tipos}
         fields={[
           { campo: 'id', etiqueta: 'ID: ' },
           { campo: 'tipo', etiqueta: 'Tipo: ' },
         ]}
+        loading={loadingTipoRopa}
         error={errorTipoRopa}
-        onRefetch={refetchTipoRopa}
+        onRefetch={refetchTiposRopa}
       />
+      
 
       <Formulario
         titulo="Crear Ropa"
         campos={[
           { campo: 'nombre', etiqueta: 'Nombre: ', tipo: 'text' },
-          { campo: 'tipoId', etiqueta: 'Tipo: ', tipo: 'select', opciones: opcionesTipoId },
         ]}
-        onSubmit={handleCrearRopa}
+        onSubmit={handleCrear}
         submitLabel="Crear Ropa"
         enviando={enviando}
       />
 
       <ListPage
         titulo="Ropa"
-        items={dataRopa}
+        items={data}
         fields={[
           { campo: 'id', etiqueta: 'ID: ' },
           { campo: 'nombre', etiqueta: 'Nombre: ' },
-          { campo: 'tipo', etiqueta: 'Tipo: ' },
         ]}
-        error={errorRopa}
-        onRefetch={refetchRopa}
+        loading={loading}
+        error={error}
+        onRefetch={refetch}
       />
 
+      <Formulario
+        titulo="Asignar Tipo de Ropa"
+        campos={[
+          { campo: 'tipoRopaId', etiqueta: 'Tipo: ', tipo: 'select', opciones: opcionesTipoRopaId },
+          { campo: 'ropaId', etiqueta: 'Ropa: ', tipo: 'select', opciones: opcionesRopaId },
+        ]}
+        onSubmit={handleCrearAsignacion}
+        submitLabel="Asignar Tipo"
+        enviando={enviando}
+      />
+
+      <ListPage
+        titulo="Tipos de Ropa Asignados"
+        items={asignados}
+        fields={[
+          { campo: 'id', etiqueta: 'ID' },
+          { campo: 'ropa', etiqueta: 'Ropa: ' },
+          { campo: 'tipo', etiqueta: 'Tipo: ' },
+        ]}
+        loading={loadingAsignados}
+        error={errorAsignados}
+        onRefetch={refetchAsignados}
+      />
     </div>
   )
 }

@@ -22,7 +22,7 @@ export default function PersonalPage() {
       <Formulario
         titulo="Crear Personal"
         campos={[
-          { campo: 'nombre', etiqueta: 'Nombre', tipo: 'text' },
+          { campo: 'nombre', etiqueta: 'Nombre: ', tipo: 'text' },
         ]}
         onSubmit={handleCrear}
         submitLabel="Crear Personal"
@@ -33,8 +33,8 @@ export default function PersonalPage() {
         titulo="Personal"
         items={data}
         fields={[
-          { campo: 'id', etiqueta: 'ID' },
-          { campo: 'nombre', etiqueta: 'Nombre' },
+          { campo: 'id', etiqueta: 'ID: ' },
+          { campo: 'nombre', etiqueta: 'Nombre: ' },
         ]}
         loading={loading}
         error={error}

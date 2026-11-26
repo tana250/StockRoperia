@@ -30,15 +30,22 @@
 | id    | INT        | Clave primaria     |
 | nombre| VARCHAR(100)| Nombre del proveedor |
 
+## lotes
+| Campo       | Tipo      | Descripción        |
+|-------------|-----------|--------------------|
+|id|int|pk|
+|fecha|date|fecha ingreso|
+
+
 ## ingresosRopa
 
 | Campo       | Tipo      | Descripción        |
 |-------------|-----------|--------------------|
 | id          | INT       | Clave primaria     |
-| fecha       | DATE      | Fecha del ingreso  |
+| loteId      | INT       | Fk lote -> lotes(id)|
 | ropaId      | INT       | Clave foránea -> ropa(id) |
 | proveedorId | INT       | Clave foránea -> proveedores(id) |
-| numero      | INT       | Número de ingreso  |
+| cantidad      | INT       | Número de ingreso  |
 
 ## egresosRopa
 

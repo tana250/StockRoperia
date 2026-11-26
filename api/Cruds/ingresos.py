@@ -5,7 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload, selectinload
 
 from ..database import db_session
-from ..Modelos import IngresosRopa
+from ..Modelos import IngresosRopa, Lotes
 from .crudGenerico import datos_json, respuesta_error
 
 
@@ -49,6 +49,13 @@ class IngresosRopaAPI(MethodView):
 
             db_session.add(item)
             db_session.flush()
+
+            # Crea el lote con la fecha del ingreso.
+            lote = Lotes.from_json({"fecha": item.fecha})
+            db_session.add(lote)
+            db_session.flush()
+
+            item.loteId = lote.id
 
             db_session.commit()
         except (KeyError, ValueError, SQLAlchemyError) as exc:
