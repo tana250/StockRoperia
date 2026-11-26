@@ -22,7 +22,7 @@ class IngresosRopaAPI(MethodView):
                 joinedload(IngresosRopa.ropa),
                 joinedload(IngresosRopa.proveedor),
                 selectinload(IngresosRopa.egresos),
-                selectinload(IngresosRopa.activos),
+                selectinload(IngresosRopa.numeros),
             )
         )
 
@@ -47,15 +47,14 @@ class IngresosRopaAPI(MethodView):
         try:
             item = IngresosRopa.from_json(data)
 
-            db_session.add(item)
-            db_session.flush()
-
-            # Crea el lote con la fecha del ingreso.
             lote = Lotes.from_json({"fecha": item.fecha})
+
             db_session.add(lote)
             db_session.flush()
 
             item.loteId = lote.id
+            db_session.add(item)
+            db_session.flush()
 
             db_session.commit()
         except (KeyError, ValueError, SQLAlchemyError) as exc:

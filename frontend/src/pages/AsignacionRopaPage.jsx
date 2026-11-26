@@ -5,7 +5,7 @@ import { usePersonalRopaActiva } from '../hooks/usePersonalRopaActiva'
 import { useIngresos } from '../hooks/useIngresos'
 import { usePersonal } from '../hooks/usePersonal'
 
-export default function PersonalRopaActivaPage() {
+export default function AsignacionRopaPage() {
   const { data, loading, error, refetch, crear } = usePersonalRopaActiva()
   const { data: ingresos } = useIngresos()
   const { data: personal } = usePersonal()
@@ -23,7 +23,7 @@ export default function PersonalRopaActivaPage() {
 
   const opcionesIngresoRopaId = (ingresos || []).map((ingreso) => ({
     valor: ingreso.id,
-    etiqueta: `Ingreso ${ingreso.numero ?? ingreso.id}`,
+    etiqueta: `${ingreso.ropa ?? ingreso.id}`,
   }))
 
   const opcionesPersonalId = (personal || []).map((persona) => ({
@@ -49,10 +49,11 @@ export default function PersonalRopaActivaPage() {
         titulo="Personal Ropa Activa"
         items={data}
         fields={[
-          { campo: 'id', etiqueta: 'ID' },
-          { campo: 'ingresoRopaId', etiqueta: 'Ingreso ID' },
-          { campo: 'personalId', etiqueta: 'Personal ID' },
-          { campo: 'fecha', etiqueta: 'Fecha' },
+          { campo: 'id', etiqueta: 'ID: ' },
+          { campo: 'ropa', etiqueta: 'Ropa: ' },
+          { campo: 'personal', etiqueta: 'Personal: ' },
+          { campo: 'numeroRopaId', etiqueta: 'Numero de Ropa: '},
+          { campo: 'fecha', etiqueta: 'Fecha: ' },
         ]}
         loading={loading}
         error={error}

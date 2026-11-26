@@ -62,12 +62,18 @@
 | id    | INT        | Clave primaria     |
 | nombre| VARCHAR(100)| Nombre del personal |
 
+## numerosRopa
+| Campo | Tipo       | Descripción        |
+|-------|------------|--------------------|
+|id|int|pk|
+|ingresoRopaId|int|fk -> ingresoRopa(id)|
+
 ## personalRopaActiva
 
 | Campo             | Tipo      | Descripción        |
 |-------------------|-----------|--------------------|
 | id                | INT       | Clave primaria     |
-| ingresoRopaId     | INT       | Clave foránea -> ingresosRopa(id) |
+| numeroRopaId      | INT       | Clave foránea -> numerosRopa(id) |
 | personalId        | INT       | Clave foránea -> personal(id) |
 | fecha             | DATE      | Fecha de asignación |
 

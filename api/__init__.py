@@ -7,7 +7,7 @@ from .Cruds.personalRopaActiva import PersonalRopaActivaAPI
 from .Cruds.personalRopaInactiva import PersonalRopaInactivaAPI
 from .Cruds.tiposRopaAsignados import TiposRopaAsignadosAPI
 from .database import init_db
-from .Modelos import Lotes, Personal, Proveedores, TiposRopa, Ropa
+from .Modelos import Lotes, NumerosRopa, Personal, Proveedores, TiposRopa, Ropa
 
 def create_app(config=None):
     app = Flask(__name__)
@@ -22,6 +22,7 @@ def create_app(config=None):
     register_api(app, Proveedores, "proveedores")
     register_api(app, TiposRopa, "tipos-ropa")
     register_api(app, Lotes, "lotes")
+    register_api(app, NumerosRopa, "numeros-ropa")
     register_api(app, Ropa, "ropa")
 
     # TiposRopaAsignados (modelo con relaciones: TiposRopa y Ropa).

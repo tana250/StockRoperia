@@ -12,15 +12,15 @@ class PersonalRopaActiva(Base):
     __tablename__ = "personalRopaActiva"
 
     id: Mapped[int] = MappedColumn(Integer, primary_key=True, autoincrement=True)
-    ingresoRopaId: Mapped[int] = MappedColumn(Integer, ForeignKey("ingresosRopa.id"), nullable=False)
+    numeroRopaId: Mapped[int] = MappedColumn(Integer, ForeignKey("numerosRopa.id"), nullable=False)
     personalId: Mapped[int] = MappedColumn(Integer, ForeignKey("personal.id"), nullable=False)
     fecha: Mapped[date] = MappedColumn(Date, nullable=False)
 
-    ingreso: Mapped["IngresosRopa"] = relationship(back_populates="activos")
+    numeroRopa: Mapped["NumerosRopa"] = relationship(back_populates="personalRopaActivas")
     personal: Mapped["Personal"] = relationship(back_populates="activos")
-    inactiva: Mapped[list["PersonalRopaInactiva"]] = relationship(back_populates="activa")
+    inactiva: Mapped["PersonalRopaInactiva"] = relationship(back_populates="activa")
 
-    CAMPOS_JSON = ("id", "ingresoRopaId", "personalId", "fecha")
+    CAMPOS_JSON = ("id", "numeroRopaId", "personalId", "fecha")
 
     @classmethod
     def from_json(cls, data: dict) -> "PersonalRopaActiva":
@@ -45,7 +45,9 @@ class PersonalRopaActiva(Base):
     def to_json(self) -> dict:
         return {
             "id": self.id,
-            "ingresoRopaId": self.ingresoRopaId,
+            "numeroRopaId": self.numeroRopaId,
             "personalId": self.personalId,
             "fecha": self.fecha.isoformat() if self.fecha is not None else None,
+            "personal": self.personal.nombre,
+            "ropa": self.numeroRopa.ingreso.ropa.nombre if self.numeroRopa is not None and self.numeroRopa.ingreso is not None else None,
         }

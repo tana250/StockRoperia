@@ -72,7 +72,7 @@ export default function IngresosProveedoresPage() {
           { campo: 'fecha', etiqueta: 'Fecha: ', tipo: 'date' },
           { campo: 'ropaId', etiqueta: 'Ropa: ', tipo: 'select', opciones: opcionesRopaId },
           { campo: 'proveedorId', etiqueta: 'Proveedor: ', tipo: 'select', opciones: opcionesProveedorId },
-          { campo: 'numero', etiqueta: 'Número: ', tipo: 'number' },
+          { campo: 'cantidad', etiqueta: 'Cantidad: ', tipo: 'number' },
         ]}
         onSubmit={handleCrearIngreso}
         submitLabel="Crear Ingreso"
@@ -87,7 +87,7 @@ export default function IngresosProveedoresPage() {
           { campo: 'fecha', etiqueta: 'Fecha: ' },
           { campo: 'ropa', etiqueta: 'Ropa: ' },
           { campo: 'proveedor', etiqueta: 'Proveedor: ' },
-          { campo: 'numero', etiqueta: 'Número: ' },
+          { campo: 'cantidad', etiqueta: 'Cantidad: ' },
         ]}
         loading={loadingIngresos}
         error={errorIngresos}

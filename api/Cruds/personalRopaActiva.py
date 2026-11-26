@@ -2,10 +2,10 @@ from flask import jsonify
 from flask.views import MethodView
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 
 from ..database import db_session
-from ..Modelos import PersonalRopaActiva
+from ..Modelos import PersonalRopaActiva, NumerosRopa
 from .crudGenerico import datos_json, respuesta_error
 
 
@@ -19,7 +19,7 @@ class PersonalRopaActivaAPI(MethodView):
         return (
             select(PersonalRopaActiva)
             .options(
-                joinedload(PersonalRopaActiva.ingreso),
+                joinedload(PersonalRopaActiva.numeroRopa),
                 joinedload(PersonalRopaActiva.personal),
                 selectinload(PersonalRopaActiva.inactiva),
             )
@@ -46,6 +46,12 @@ class PersonalRopaActivaAPI(MethodView):
         try:
             item = PersonalRopaActiva.from_json(data)
 
+            numero = NumerosRopa.from_json({"ingresoRopaId": data.get("ingresoRopaId")})
+
+            db_session.add(numero)
+            db_session.flush()
+
+            item.numeroRopaId = numero.id
             db_session.add(item)
             db_session.flush()
 
