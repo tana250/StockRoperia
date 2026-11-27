@@ -21,7 +21,6 @@ class PersonalRopaActivaAPI(MethodView):
             .options(
                 joinedload(PersonalRopaActiva.numeroRopa),
                 joinedload(PersonalRopaActiva.personal),
-                selectinload(PersonalRopaActiva.inactiva),
             )
         )
 

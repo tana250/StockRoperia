@@ -61,16 +61,6 @@ const servicios = {
       apiFetch(`/personal-ropa-activas/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
     eliminar: (id) => apiFetch(`/personal-ropa-activas/${id}`, { method: 'DELETE' }),
   },
-  personalRopaInactiva: {
-    listar: () => apiFetch('/personal-ropa-inactivas/'),
-    obtener: (id) =>
-      apiFetch(`/personal-ropa-inactivas/${id}`),
-    crear: (datos) =>
-      apiFetch('/personal-ropa-inactivas/', { method: 'POST', body: JSON.stringify(datos) }),
-    actualizar: (id, datos) =>
-      apiFetch(`/personal-ropa-inactivas/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
-    eliminar: (id) => apiFetch(`/personal-ropa-inactivas/${id}`, { method: 'DELETE' }),
-  },
   personal: {
     listar: () => apiFetch('/personal/'),
     obtener: (id) => apiFetch(`/personal/${id}`),
@@ -86,6 +76,24 @@ const servicios = {
     actualizar: (id, datos) =>
       apiFetch(`/proveedores/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
     eliminar: (id) => apiFetch(`/proveedores/${id}`, { method: 'DELETE' }),
+  },
+  personalRopaDesasignada: {
+    listar: () => apiFetch('/personal-ropa-desasignadas/'),
+    obtener: (id) => apiFetch(`/personal-ropa-desasignadas/${id}`),
+    crear: (datos) =>
+      apiFetch('/personal-ropa-desasignadas/', { method: 'POST', body: JSON.stringify(datos) }),
+    actualizar: (id, datos) =>
+      apiFetch(`/personal-ropa-desasignadas/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
+    eliminar: (id) => apiFetch(`/personal-ropa-desasignadas/${id}`, { method: 'DELETE' }),
+  },
+  ropaDescontinuada: {
+    listar: () => apiFetch('/ropa-descontinuadas/'),
+    obtener: (id) => apiFetch(`/ropa-descontinuadas/${id}`),
+    crear: (datos) =>
+      apiFetch('/ropa-descontinuadas/', { method: 'POST', body: JSON.stringify(datos) }),
+    actualizar: (id, datos) =>
+      apiFetch(`/ropa-descontinuadas/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
+    eliminar: (id) => apiFetch(`/ropa-descontinuadas/${id}`, { method: 'DELETE' }),
   },
 }
 

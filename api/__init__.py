@@ -3,10 +3,18 @@ from flask import Flask
 from .Cruds.crudGenerico import register_api
 from .Cruds.ingresos import IngresosRopaAPI
 from .Cruds.personalRopaActiva import PersonalRopaActivaAPI
-from .Cruds.personalRopaInactiva import PersonalRopaInactivaAPI
-from .Cruds.tiposRopaAsignados import TiposRopaAsignadosAPI
 from .database import init_db
-from .Modelos import Lotes, NumerosRopa, Personal, Proveedores, TiposRopa, Ropa
+from .Modelos import (
+    Lotes,
+    NumerosRopa,
+    Personal,
+    PersonalRopaDesasignada,
+    Proveedores,
+    Ropa,
+    RopaDescontinuada,
+    TiposRopa,
+    TiposRopaAsignados,
+)
 
 def create_app(config=None):
     app = Flask(__name__)
@@ -22,20 +30,10 @@ def create_app(config=None):
     register_api(app, TiposRopa, "tipos-ropa")
     register_api(app, Lotes, "lotes")
     register_api(app, NumerosRopa, "numeros-ropa")
+    register_api(app, PersonalRopaDesasignada, "personal-ropa-desasignadas")
     register_api(app, Ropa, "ropa")
-
-    # TiposRopaAsignados (modelo con relaciones: TiposRopa y Ropa).
-    app.add_url_rule(
-        "/tipos-ropa-asignados/",
-        view_func=TiposRopaAsignadosAPI.as_view("tiposRopaAsignados-group"),
-        methods=["GET", "POST"],
-    )
-
-    app.add_url_rule(
-        "/tipos-ropa-asignados/<int:id>",
-        view_func=TiposRopaAsignadosAPI.as_view("tiposRopaAsignados-item"),
-        methods=["GET", "PATCH", "DELETE"],
-    )
+    register_api(app, RopaDescontinuada, "ropa-descontinuadas")
+    register_api(app, TiposRopaAsignados, "tipos-ropa-asignados")
 
     # IngresosRopa (modelo con relaciones: Ropa, Proveedores y PersonalRopaActiva).
     app.add_url_rule(
@@ -60,19 +58,6 @@ def create_app(config=None):
     app.add_url_rule(
         "/personal-ropa-activas/<int:id>",
         view_func=PersonalRopaActivaAPI.as_view("personal-ropa-activas-item"),
-        methods=["GET", "PATCH", "DELETE"],
-    )
-
-    # PersonalRopaInactiva (modelo con relacion: PersonalRopaActiva).
-    app.add_url_rule(
-        "/personal-ropa-inactivas/",
-        view_func=PersonalRopaInactivaAPI.as_view("personal-ropa-inactivas-group"),
-        methods=["GET", "POST"],
-    )
-
-    app.add_url_rule(
-        "/personal-ropa-inactivas/<int:id>",
-        view_func=PersonalRopaInactivaAPI.as_view("personal-ropa-inactivas-item"),
         methods=["GET", "PATCH", "DELETE"],
     )
 

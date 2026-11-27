@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import servicios from '../services/api'
 
-export function usePersonalRopaInactiva() {
+export function usePersonalRopaDesasignada() {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -11,7 +11,7 @@ export function usePersonalRopaInactiva() {
     setError(null)
 
     try {
-      const response = await servicios.personalRopaInactiva.listar()
+      const response = await servicios.personalRopaDesasignada.listar()
       setData(response)
     } catch (err) {
       setError(err.message)
@@ -25,24 +25,24 @@ export function usePersonalRopaInactiva() {
   }, [refetch])
 
   const obtener = async (id) => {
-    const response = await servicios.personalRopaInactiva.obtener(id)
+    const response = await servicios.personalRopaDesasignada.obtener(id)
     return response
   }
 
   const crear = async (datos) => {
-    const response = await servicios.personalRopaInactiva.crear(datos)
+    const response = await servicios.personalRopaDesasignada.crear(datos)
     await refetch()
     return response
   }
 
   const actualizar = async (id, datos) => {
-    const response = await servicios.personalRopaInactiva.actualizar(id, datos)
+    const response = await servicios.personalRopaDesasignada.actualizar(id, datos)
     await refetch()
     return response
   }
 
   const eliminar = async (id) => {
-    await servicios.personalRopaInactiva.eliminar(id)
+    await servicios.personalRopaDesasignada.eliminar(id)
     await refetch()
   }
 

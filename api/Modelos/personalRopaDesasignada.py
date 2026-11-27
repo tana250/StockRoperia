@@ -3,29 +3,27 @@ from __future__ import annotations
 from datetime import date
 
 from sqlalchemy import Date, ForeignKey, Integer
-from sqlalchemy.orm import Mapped, MappedColumn, relationship
+from sqlalchemy.orm import Mapped, MappedColumn
 
 from ..database import Base
 
 
-class PersonalRopaInactiva(Base):
-    __tablename__ = "personalRopaInactiva"
+class PersonalRopaDesasignada(Base):
+    __tablename__ = "personalRopaDesasignada"
 
     id: Mapped[int] = MappedColumn(Integer, primary_key=True, autoincrement=True)
     personalRopaActivaId: Mapped[int] = MappedColumn(Integer, ForeignKey("personalRopaActiva.id"), nullable=False)
     fecha: Mapped[date] = MappedColumn(Date, nullable=False)
 
-    activa: Mapped["PersonalRopaActiva"] = relationship(back_populates="inactiva")
-
     CAMPOS_JSON = ("id", "personalRopaActivaId", "fecha")
 
     @classmethod
-    def from_json(cls, data: dict) -> "PersonalRopaInactiva":
+    def from_json(cls, data: dict) -> "PersonalRopaDesasignada":
         item = cls()
         item.update_from_json(data)
         return item
 
-    def update_from_json(self, data: dict) -> "PersonalRopaInactiva":
+    def update_from_json(self, data: dict) -> "PersonalRopaDesasignada":
         for campo in self.CAMPOS_JSON:
             if campo not in data or data[campo] is None:
                 continue

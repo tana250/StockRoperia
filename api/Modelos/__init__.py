@@ -4,9 +4,10 @@ from .lotes import Lotes
 from .numerosRopa import NumerosRopa
 from .personal import Personal
 from .personalRopaActiva import PersonalRopaActiva
-from .personalRopaInactiva import PersonalRopaInactiva
+from .personalRopaDesasignada import PersonalRopaDesasignada
 from .proveedores import Proveedores
 from .ropa import Ropa
+from .ropaDescontinuada import RopaDescontinuada
 from .tiposRopa import TiposRopa
 from .tiposRopaAsignados import TiposRopaAsignados
 
@@ -21,5 +22,6 @@ __all__ = [
     "IngresosRopa",
     "Personal",
     "PersonalRopaActiva",
-    "PersonalRopaInactiva",
+    "PersonalRopaDesasignada",
+    "RopaDescontinuada",
 ]

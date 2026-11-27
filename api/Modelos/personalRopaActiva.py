@@ -18,7 +18,6 @@ class PersonalRopaActiva(Base):
 
     numeroRopa: Mapped["NumerosRopa"] = relationship(back_populates="personalRopaActivas")
     personal: Mapped["Personal"] = relationship(back_populates="activos")
-    inactiva: Mapped["PersonalRopaInactiva"] = relationship(back_populates="activa")
 
     CAMPOS_JSON = ("id", "numeroRopaId", "personalId", "fecha")
 

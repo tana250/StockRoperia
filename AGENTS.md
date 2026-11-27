@@ -21,7 +21,7 @@
 - `Modelos/` → un archivo por modelo; cada modelo expone `from_json`, `update_from_json`, `to_json` y `CAMPOS_JSON`.
 - `Cruds/`:
   - Genérico (`crudGenerico.py` + `register_api`): `Personal`, `Proveedores`, `TiposRopa`.
-  - Personalizados (modelos con relaciones): `ropa`, `ingresos`, `egresosRopa`, `personalRopaActiva`, `personalRopaInactiva`.
+  - Personalizados (modelos con relaciones): `ingresos`, `personalRopaActiva`, `personalRopaDesasignada`, `ropaDescontinuada`.
 
 ## Gotchas / arquitectura no obvia
 
