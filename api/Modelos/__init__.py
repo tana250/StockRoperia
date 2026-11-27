@@ -1,5 +1,4 @@
 from ..database import Base
-from .egresosRopa import EgresosRopa
 from .ingresosRopa import IngresosRopa
 from .lotes import Lotes
 from .numerosRopa import NumerosRopa
@@ -20,7 +19,6 @@ __all__ = [
     "Ropa",
     "Proveedores",
     "IngresosRopa",
-    "EgresosRopa",
     "Personal",
     "PersonalRopaActiva",
     "PersonalRopaInactiva",

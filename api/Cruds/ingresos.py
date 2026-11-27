@@ -12,7 +12,7 @@ from .crudGenerico import datos_json, respuesta_error
 class IngresosRopaAPI(MethodView):
     """
     CRUD propio para IngresosRopa, que tiene relaciones
-    (ropa, proveedor, egresos y personal asignado).
+    (ropa, proveedor y personal asignado).
     """
 
     def _get_stmt(self):
@@ -21,7 +21,6 @@ class IngresosRopaAPI(MethodView):
             .options(
                 joinedload(IngresosRopa.ropa),
                 joinedload(IngresosRopa.proveedor),
-                selectinload(IngresosRopa.egresos),
                 selectinload(IngresosRopa.numeros),
             )
         )

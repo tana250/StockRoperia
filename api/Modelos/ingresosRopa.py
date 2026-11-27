@@ -23,8 +23,6 @@ class IngresosRopa(Base):
     lote: Mapped["Lotes"] = relationship(back_populates="ingresos")
     numeros: Mapped[list["NumerosRopa"]] = relationship(back_populates="ingreso")
 
-    egresos: Mapped[list["EgresosRopa"]] = relationship(back_populates="ingreso")
-
     CAMPOS_JSON = ("id", "fecha", "loteId", "ropaId", "proveedorId", "cantidad")
 
     @classmethod

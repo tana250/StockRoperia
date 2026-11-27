@@ -1,7 +1,6 @@
 from flask import Flask
 
 from .Cruds.crudGenerico import register_api
-from .Cruds.egresosRopa import EgresosRopaAPI
 from .Cruds.ingresos import IngresosRopaAPI
 from .Cruds.personalRopaActiva import PersonalRopaActivaAPI
 from .Cruds.personalRopaInactiva import PersonalRopaInactivaAPI
@@ -38,7 +37,7 @@ def create_app(config=None):
         methods=["GET", "PATCH", "DELETE"],
     )
 
-    # IngresosRopa (modelo con relaciones: Ropa, Proveedores, EgresosRopa y PersonalRopaActiva).
+    # IngresosRopa (modelo con relaciones: Ropa, Proveedores y PersonalRopaActiva).
     app.add_url_rule(
         "/ingresos/",
         view_func=IngresosRopaAPI.as_view("ingresos-group"),
@@ -48,19 +47,6 @@ def create_app(config=None):
     app.add_url_rule(
         "/ingresos/<int:id>",
         view_func=IngresosRopaAPI.as_view("ingresos-item"),
-        methods=["GET", "PATCH", "DELETE"],
-    )
-
-    # EgresosRopa (modelo con relacion: IngresosRopa).
-    app.add_url_rule(
-        "/egresos/",
-        view_func=EgresosRopaAPI.as_view("egresos-group"),
-        methods=["GET", "POST"],
-    )
-
-    app.add_url_rule(
-        "/egresos/<int:id>",
-        view_func=EgresosRopaAPI.as_view("egresos-item"),
         methods=["GET", "PATCH", "DELETE"],
     )
 

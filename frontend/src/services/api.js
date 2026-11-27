@@ -52,14 +52,6 @@ const servicios = {
       apiFetch(`/ingresos/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
     eliminar: (id) => apiFetch(`/ingresos/${id}`, { method: 'DELETE' }),
   },
-  egresos: {
-    listar: () => apiFetch('/egresos/'),
-    obtener: (id) => apiFetch(`/egresos/${id}`),
-    crear: (datos) => apiFetch('/egresos/', { method: 'POST', body: JSON.stringify(datos) }),
-    actualizar: (id, datos) =>
-      apiFetch(`/egresos/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
-    eliminar: (id) => apiFetch(`/egresos/${id}`, { method: 'DELETE' }),
-  },
   personalRopaActiva: {
     listar: () => apiFetch('/personal-ropa-activas/'),
     obtener: (id) => apiFetch(`/personal-ropa-activas/${id}`),

@@ -1,7 +1,6 @@
 # Esquema de la Base de Datos
 
 ## tiposRopa
-
 | Campo    | Tipo       | Descripción        |
 |----------|------------|--------------------|
 | id       | INT        | Clave primaria     |
@@ -17,14 +16,12 @@
 
 
 ## ropa
-
 | Campo   | Tipo       | Descripción        |
 |---------|------------|--------------------|
 | id      | INT        | Clave primaria     |
 | nombre  | VARCHAR(100)| Nombre de la prenda |
 
 ## proveedores
-
 | Campo | Tipo       | Descripción        |
 |-------|------------|--------------------|
 | id    | INT        | Clave primaria     |
@@ -38,7 +35,6 @@
 
 
 ## ingresosRopa
-
 | Campo       | Tipo      | Descripción        |
 |-------------|-----------|--------------------|
 | id          | INT       | Clave primaria     |
@@ -47,16 +43,7 @@
 | proveedorId | INT       | Clave foránea -> proveedores(id) |
 | cantidad      | INT       | Número de ingreso  |
 
-## egresosRopa
-
-| Campo          | Tipo      | Descripción        |
-|----------------|-----------|--------------------|
-| id             | INT       | Clave primaria     |
-| ingresoRopaId | INT       | Clave foránea -> ingresosRopa(id) |
-| fecha          | DATE      | Fecha del egreso   |
-
 ## personal
-
 | Campo | Tipo       | Descripción        |
 |-------|------------|--------------------|
 | id    | INT        | Clave primaria     |
@@ -69,7 +56,6 @@
 |ingresoRopaId|int|fk -> ingresoRopa(id)|
 
 ## personalRopaActiva
-
 | Campo             | Tipo      | Descripción        |
 |-------------------|-----------|--------------------|
 | id                | INT       | Clave primaria     |
@@ -77,10 +63,15 @@
 | personalId        | INT       | Clave foránea -> personal(id) |
 | fecha             | DATE      | Fecha de asignación |
 
-## personalRopaInactiva
-
+## personalRopaDesasignada
 | Campo               | Tipo      | Descripción        |
 |---------------------|-----------|--------------------|
 | id                  | INT       | Clave primaria     |
 | personalRopaActivaId | INT     | Clave foránea -> personalRopaActiva(id) |
 | fecha               | DATE      | Fecha de desactivación |
+
+## ropaDescontinuada
+| Campo | Tipo       | Descripción        |
+|-------|------------|--------------------|
+|id|INT|PK|
+|numeroRopaId|INT|FK -> numerosRopa(id)|
