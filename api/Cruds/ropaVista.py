@@ -1,4 +1,4 @@
-from flask import jsonify
+from flask import jsonify, request
 from flask.views import MethodView
 from sqlalchemy import select
 from sqlalchemy.orm import joinedload
@@ -10,32 +10,33 @@ from ..Modelos import NumerosRopa, PersonalRopaActiva, PersonalRopaDesasignada
 class RopaVistaAPI(MethodView):
     """
     Vista que informa sobre la ropa:
-    - asignada: ropa asignada a un personal.
-    - desasignada: ropa que se desasigno.
-    - noAsignada: ropa que todavia no se asigno.
+    - asignada: ropa asignada a un personal (activa en este momento).
+    - noAsignada: ropa disponible para asignar (no asignada / desasignada).
     """
 
     def get(self):
-        asignada = db_session.scalars(
+        desasignadas = db_session.scalars(select(PersonalRopaDesasignada)).all()
+
+        idsDesasignadas = {item.personalRopaActivaId for item in desasignadas}
+
+        activas = db_session.scalars(
             select(PersonalRopaActiva).options(
                 joinedload(PersonalRopaActiva.numeroRopa),
                 joinedload(PersonalRopaActiva.personal),
             )
         ).all()
 
+        # Solo las activas que no fueron desasignadas son ropa asignada activa.
+        asignada = [item for item in activas if item.id not in idsDesasignadas]
+
         asignada_json = [item.to_json() for item in asignada]
 
-        desasignada_json = [
-            item.to_json()
-            for item in db_session.scalars(select(PersonalRopaDesasignada)).all()
-        ]
-
-        ids_asignadas = {item.numeroRopaId for item in asignada}
+        idsAsignadas = {item.numeroRopaId for item in asignada}
 
         no_asignada_json = []
 
         for numero in db_session.scalars(select(NumerosRopa)).all():
-            if numero.id in ids_asignadas:
+            if numero.id in idsAsignadas:
                 continue
 
             ropa = None
@@ -46,10 +47,16 @@ class RopaVistaAPI(MethodView):
                 "id": numero.id,
                 "ingresoRopaId": numero.ingresoRopaId,
                 "ropa": ropa,
+                "numeroRopa": numero.id
             })
+
+        if request.args.get("tipo") == "asignada":
+            return jsonify({"asignada": asignada_json})
+
+        if request.args.get("tipo") == "noAsignada":
+            return jsonify({"noAsignada": no_asignada_json})
 
         return jsonify({
             "asignada": asignada_json,
-            "desasignada": desasignada_json,
             "noAsignada": no_asignada_json,
         })

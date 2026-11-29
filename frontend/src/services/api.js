@@ -89,11 +89,13 @@ const servicios = {
   ropaDescontinuada: {
     listar: () => apiFetch('/ropa-descontinuadas/'),
     obtener: (id) => apiFetch(`/ropa-descontinuadas/${id}`),
-    crear: (datos) =>
-      apiFetch('/ropa-descontinuadas/', { method: 'POST', body: JSON.stringify(datos) }),
+    crear: (datos) => apiFetch('/ropa-descontinuadas/', { method: 'POST', body: JSON.stringify(datos) }),
     actualizar: (id, datos) =>
       apiFetch(`/ropa-descontinuadas/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
     eliminar: (id) => apiFetch(`/ropa-descontinuadas/${id}`, { method: 'DELETE' }),
+  },
+  ropaVista: {
+    listar: (tipo) => apiFetch(tipo ? `/ropa-vistas/?tipo=${tipo}` : '/ropa-vistas/'),
   },
 }
 

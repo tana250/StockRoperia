@@ -5,13 +5,19 @@ import { usePersonalRopaActiva } from '../hooks/usePersonalRopaActiva'
 import { useIngresos } from '../hooks/useIngresos'
 import { usePersonal } from '../hooks/usePersonal'
 import { usePersonalRopaDesasignada } from '../hooks/usePersonalRopaDesasignada'
+import { useRopaVista } from '../hooks/useRopaVista'
 
 export default function AsignacionRopaPage() {
-  const { data, loading, error, refetch, crear } = usePersonalRopaActiva()
-  const { data: ropaDesasignada, crear: crearRopaDesasignada } = usePersonalRopaDesasignada()
+  const { data: asginada, crear } = usePersonalRopaActiva()
+  const { crear: crearRopaDesasignada } = usePersonalRopaDesasignada()
   const { data: ingresos } = useIngresos()
   const { data: personal } = usePersonal()
   const [enviando, setEnviando] = useState(false)
+
+  const { data, loading, error, refetch } = useRopaVista()
+
+  const asignada = data?.asignada ?? []
+  const noAsignada = data?.noAsignada ?? []
 
   const handleCrear = async (datos) => {
     setEnviando(true)
@@ -43,28 +49,21 @@ export default function AsignacionRopaPage() {
     etiqueta: persona.nombre,
   }))
 
-  const opcionesRopaActivaId = (data || []).map((ropaActiva) => ({
+  const opcionesRopaActivaId = (asignada || []).map((ropaActiva) => ({
     valor: ropaActiva.id,
     etiqueta: `${ropaActiva.ropa} - ${ropaActiva.personal}`,
   }))
 
+  const opcionesRopaNoAsignadaId = (noAsignada || []).map((ropaNoAsignada) => ({
+    valor: ropaNoAsignada.id,
+    etiqueta: `${ropaNoAsignada.ropa} - ${ropaNoAsignada.numeroRopa}`,
+  }))
+
   return (
     <div>
-      <Formulario
-        titulo="Crear Personal Ropa Activa"
-        campos={[
-          { campo: 'fecha', etiqueta: 'Fecha: ', tipo: 'date' },
-          { campo: 'ingresoRopaId', etiqueta: 'Ingreso: ', tipo: 'select', opciones: opcionesIngresoRopaId },
-          { campo: 'personalId', etiqueta: 'Personal: ', tipo: 'select', opciones: opcionesPersonalId },
-        ]}
-        onSubmit={handleCrear}
-        submitLabel="Crear Personal Ropa Activa"
-        enviando={enviando}
-      />
-
       <ListPage
         titulo="Personal Ropa Activa"
-        items={data}
+        items={asignada}
         fields={[
           { campo: 'id', etiqueta: 'ID: ' },
           { campo: 'ropa', etiqueta: 'Ropa: ' },
@@ -75,6 +74,31 @@ export default function AsignacionRopaPage() {
         loading={loading}
         error={error}
         onRefetch={refetch}
+      />
+
+      <ListPage
+        titulo="Personal Ropa Desasignada"
+        items={noAsignada}
+        fields={[
+          { campo: 'id', etiqueta: 'ID: ' },
+          { campo: 'ropa', etiqueta: 'Ropa: ' },
+        ]}
+        loading={loading}
+        error={error}
+        onRefetch={refetch}
+      />
+
+      <Formulario
+        titulo="Crear Personal Ropa Activa"
+        campos={[
+          { campo: 'fecha', etiqueta: 'Fecha: ', tipo: 'date' },
+          { campo: 'personalId', etiqueta: 'Personal: ', tipo: 'select', opciones: opcionesPersonalId },
+          { campo: 'ingresoRopaId', etiqueta: 'Ingreso: ', tipo: 'select', opciones: opcionesIngresoRopaId },
+          { campo: 'numeroRopaId', etiqueta: "Ropa No Asignada: ", tipo: 'select', opciones: opcionesRopaNoAsignadaId}
+        ]}
+        onSubmit={handleCrear}
+        submitLabel="Crear Personal Ropa Activa"
+        enviando={enviando}
       />
 
       <Formulario
@@ -88,19 +112,6 @@ export default function AsignacionRopaPage() {
         enviando={enviando}
       />
 
-      <ListPage
-        titulo="Personal Ropa Desasignada"
-        items={ropaDesasignada}
-        fields={[
-          { campo: 'id', etiqueta: 'ID: ' },
-          { campo: 'ropa', etiqueta: 'Ropa: ' },
-          { campo: 'numeroRopaId', etiqueta: 'Numero de Ropa: '},
-          { campo: 'fecha', etiqueta: 'Fecha: ' },
-        ]}
-        loading={loading}
-        error={error}
-        onRefetch={refetch}
-      />
     </div>
   )
 }
