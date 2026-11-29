@@ -3,7 +3,8 @@ from flask import Flask
 from .Cruds.crudGenerico import register_api
 from .Cruds.ingresos import IngresosRopaAPI
 from .Cruds.personalRopaActiva import PersonalRopaActivaAPI
-from .database import init_db
+from .Cruds.ropaVista import RopaVistaAPI
+from .database import db_session, init_db
 from .Modelos import (
     Lotes,
     NumerosRopa,
@@ -61,6 +62,13 @@ def create_app(config=None):
         methods=["GET", "PATCH", "DELETE"],
     )
 
+    # RopaVista (informe de ropa: asignada / desasignada / no asignada).
+    app.add_url_rule(
+        "/ropa-vistas/",
+        view_func=RopaVistaAPI.as_view("ropa-vistas"),
+        methods=["GET"],
+    )
+
     @app.after_request
     def _activar_cors(response):
         response.headers['Access-Control-Allow-Origin'] = '*'
@@ -68,5 +76,11 @@ def create_app(config=None):
         response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, DELETE, OPTIONS'
 
         return response
+
+    @app.teardown_appcontext
+    def _cerrar_sesion(exception=None):
+        db_session.remove()
+
+        return None
 
     return app

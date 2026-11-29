@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date
 
 from sqlalchemy import Date, ForeignKey, Integer
-from sqlalchemy.orm import Mapped, MappedColumn
+from sqlalchemy.orm import Mapped, MappedColumn, relationship
 
 from ..database import Base
 
@@ -14,6 +14,8 @@ class PersonalRopaDesasignada(Base):
     id: Mapped[int] = MappedColumn(Integer, primary_key=True, autoincrement=True)
     personalRopaActivaId: Mapped[int] = MappedColumn(Integer, ForeignKey("personalRopaActiva.id"), nullable=False)
     fecha: Mapped[date] = MappedColumn(Date, nullable=False)
+
+    personalRopaActiva: Mapped["PersonalRopaActiva"] = relationship(foreign_keys="PersonalRopaDesasignada.personalRopaActivaId")
 
     CAMPOS_JSON = ("id", "personalRopaActivaId", "fecha")
 
@@ -38,8 +40,17 @@ class PersonalRopaDesasignada(Base):
         return self
 
     def to_json(self) -> dict:
+        personalRopaActiva = self.personalRopaActiva
+
+        numeroRopa = personalRopaActiva.numeroRopa if personalRopaActiva is not None else None
+        ingreso = numeroRopa.ingreso if numeroRopa is not None else None
+        ropa = ingreso.ropa.nombre if ingreso is not None and ingreso.ropa is not None else None
+
         return {
             "id": self.id,
             "personalRopaActivaId": self.personalRopaActivaId,
             "fecha": self.fecha.isoformat() if self.fecha is not None else None,
+            "numeroRopaId": numeroRopa.id if numeroRopa is not None else None,
+            "ingresoRopaId": ingreso.id if ingreso is not None else None,
+            "ropa": ropa,
         }

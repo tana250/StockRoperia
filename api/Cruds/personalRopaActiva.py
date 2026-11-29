@@ -45,7 +45,16 @@ class PersonalRopaActivaAPI(MethodView):
         try:
             item = PersonalRopaActiva.from_json(data)
 
-            numero = NumerosRopa.from_json({"ingresoRopaId": data.get("ingresoRopaId")})
+            numero = None
+
+            if data.get("numeroRopaId"):
+                numero = db_session.get(NumerosRopa, data.get("numeroRopaId"))
+
+            if numero is None and data.get("ingresoRopaId"):
+                numero = NumerosRopa.from_json({"ingresoRopaId": data.get("ingresoRopaId")})
+
+            if numero is None:
+                raise KeyError("numeroRopaId")
 
             db_session.add(numero)
             db_session.flush()

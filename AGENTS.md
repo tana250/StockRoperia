@@ -4,6 +4,10 @@
 
 - Monorepo con dos sub-apps: `api/` (Flask + SQLAlchemy + SQLite) y `frontend/` (Vite + React 19 + JSX).
 - No hay tooling monorepo ni workspaces; cada sub-app tiene su propio `package.json`.
+- Directorio real del proyecto: `/home/fran/Escritorio/PracticasProfesionalizantes/CuartelApp`.
+  - Limitacion: trabajar SOLO dentro de este directorio. Existen carpetas duplicadas previas (ej: `CuartalApp`)
+    que ya fueron eliminadas; no crear ni consultar copias paralelas. Si una ruta falla, verificar que se este usando
+    la ruta correcta antes de reescribir archivos.
 
 ## Commands
 
