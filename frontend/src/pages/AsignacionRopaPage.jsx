@@ -41,7 +41,7 @@ export default function AsignacionRopaPage() {
 
   const opcionesIngresoRopaId = (ingresos || []).map((ingreso) => ({
     valor: ingreso.id,
-    etiqueta: `${ingreso.ropa ?? ingreso.id}`,
+    etiqueta: `${ingreso.id} - ${ingreso.ropa}`,
   }))
 
   const opcionesPersonalId = (personal || []).map((persona) => ({
@@ -66,8 +66,8 @@ export default function AsignacionRopaPage() {
         items={asignada}
         fields={[
           { campo: 'id', etiqueta: 'ID: ' },
-          { campo: 'ropa', etiqueta: 'Ropa: ' },
           { campo: 'personal', etiqueta: 'Personal: ' },
+          { campo: 'ropa', etiqueta: 'Ropa: ' },
           { campo: 'numeroRopaId', etiqueta: 'Numero de Ropa: '},
           { campo: 'fecha', etiqueta: 'Fecha: ' },
         ]}

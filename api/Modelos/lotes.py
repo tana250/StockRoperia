@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from sqlalchemy import Date, Integer
+from sqlalchemy import Date, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, MappedColumn, relationship
 
 from ..database import Base
@@ -13,10 +13,12 @@ class Lotes(Base):
 
     id: Mapped[int] = MappedColumn(Integer, primary_key=True, autoincrement=True)
     fecha: Mapped[date] = MappedColumn(Date, nullable=False)
+    proveedorId: Mapped[int] = MappedColumn(Integer, ForeignKey("proveedores.id"), nullable=False)
 
     ingresos: Mapped[list["IngresosRopa"]] = relationship(back_populates="lote")
+    proveedor: Mapped["Proveedores"] = relationship(back_populates="lotes")
 
-    CAMPOS_JSON = ("id", "fecha")
+    CAMPOS_JSON = ("id", "fecha", "proveedorId")
 
     @classmethod
     def from_json(cls, data: dict) -> "Lotes":
@@ -42,4 +44,5 @@ class Lotes(Base):
         return {
             "id": self.id,
             "fecha": self.fecha.isoformat() if self.fecha is not None else None,
+            "proveedorId": self.proveedorId,
         }

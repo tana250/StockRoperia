@@ -32,6 +32,7 @@
 |-------------|-----------|--------------------|
 |id|int|pk|
 |fecha|date|fecha ingreso|
+| proveedorId | INT       | Clave foránea -> proveedores(id) |
 
 
 ## ingresosRopa
@@ -40,8 +41,9 @@
 | id          | INT       | Clave primaria     |
 | loteId      | INT       | Fk lote -> lotes(id)|
 | ropaId      | INT       | Clave foránea -> ropa(id) |
-| proveedorId | INT       | Clave foránea -> proveedores(id) |
-| cantidad      | INT       | Número de ingreso  |
+| cantidad    | INT       | Número de ingreso  |
+| vencimiento | DATE | vencimiento de prenda | 
+| garantia | DATE | Garantia Hasta| 
 
 ## personal
 | Campo | Tipo       | Descripción        |
@@ -67,7 +69,7 @@
 | Campo               | Tipo      | Descripción        |
 |---------------------|-----------|--------------------|
 | id                  | INT       | Clave primaria     |
-| personalRopaActivaId | INT     | Clave foránea -> personalRopaActiva(id) |
+| personalRopaActivaId | INT      | Clave foránea -> personalRopaActiva(id) |
 | fecha               | DATE      | Fecha de desactivación |
 
 ## ropaDescontinuada

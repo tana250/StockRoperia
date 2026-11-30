@@ -10,9 +10,9 @@ class Proveedores(Base):
     __tablename__ = "proveedores"
 
     id: Mapped[int] = MappedColumn(Integer, primary_key=True, autoincrement=True)
-    nombre: Mapped[str] = MappedColumn(String(100), nullable=False)
+    nombre: Mapped[str] = MappedColumn(String, nullable=False)
 
-    ingresos: Mapped[list["IngresosRopa"]] = relationship(back_populates="proveedor")
+    lotes: Mapped[list["Lotes"]] = relationship(back_populates="proveedor")
 
     CAMPOS_JSON = ("id", "nombre")
 
@@ -24,8 +24,10 @@ class Proveedores(Base):
 
     def update_from_json(self, data: dict) -> "Proveedores":
         for campo in self.CAMPOS_JSON:
-            if campo in data and data[campo] is not None:
-                setattr(self, campo, data[campo])
+            if campo not in data or data[campo] is None:
+                continue
+
+            setattr(self, campo, data[campo])
 
         return self
 

@@ -48,7 +48,7 @@ export default function RopaPage() {
 
   const opcionesRopaId = (data || []).map((ropa) => ({
     valor: ropa.id,
-    etiqueta: ropa.nombre,
+    etiqueta: `${ropa.id} - ${ropa.nombre}`,
   }))
 
   return (
@@ -86,18 +86,6 @@ export default function RopaPage() {
         enviando={enviando}
       />
 
-      <ListPage
-        titulo="Ropa"
-        items={data}
-        fields={[
-          { campo: 'id', etiqueta: 'ID: ' },
-          { campo: 'nombre', etiqueta: 'Nombre: ' },
-        ]}
-        loading={loading}
-        error={error}
-        onRefetch={refetch}
-      />
-
       <Formulario
         titulo="Asignar Tipo de Ropa"
         campos={[
@@ -110,16 +98,16 @@ export default function RopaPage() {
       />
 
       <ListPage
-        titulo="Tipos de Ropa Asignados"
-        items={asignados}
+        titulo="Ropa"
+        items={data}
         fields={[
-          { campo: 'id', etiqueta: 'ID' },
-          { campo: 'ropa', etiqueta: 'Ropa: ' },
-          { campo: 'tipo', etiqueta: 'Tipo: ' },
+          { campo: 'id', etiqueta: 'ID: ' },
+          { campo: 'nombre', etiqueta: 'Nombre: ' },
+          { campo: 'tiposAsignados', etiqueta: 'Tipo: '}
         ]}
-        loading={loadingAsignados}
-        error={errorAsignados}
-        onRefetch={refetchAsignados}
+        loading={loading}
+        error={error}
+        onRefetch={refetch}
       />
     </div>
   )

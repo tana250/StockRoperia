@@ -1,4 +1,5 @@
 from flask import Flask
+from sqlalchemy.orm import joinedload, selectinload
 
 from .Cruds.crudGenerico import register_api
 from .Cruds.ingresos import IngresosRopaAPI
@@ -32,7 +33,12 @@ def create_app(config=None):
     register_api(app, Lotes, "lotes")
     register_api(app, NumerosRopa, "numeros-ropa")
     register_api(app, PersonalRopaDesasignada, "personal-ropa-desasignadas")
-    register_api(app, Ropa, "ropa")
+    register_api(
+        app,
+        Ropa,
+        "ropa",
+        load=[selectinload(Ropa.asignados).joinedload(TiposRopaAsignados.tipo)],
+    )
     register_api(app, RopaDescontinuada, "ropa-descontinuadas")
     register_api(app, TiposRopaAsignados, "tipos-ropa-asignados")
 

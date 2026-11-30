@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Formulario from '../components/Formulario'
+import FormularioIngreso from '../components/FormularioIngreso'
 import ListPage from '../components/ListPage'
 import { useIngresos } from '../hooks/useIngresos'
 import { useProveedores } from '../hooks/useProveedores'
@@ -9,18 +10,25 @@ export default function IngresosProveedoresPage() {
   const { data, loading, error, refetch, crear } = useProveedores()
   const [enviando, setEnviando] = useState(false)
 
-  const { data: ingresos, loading: loadingIngresos, error: errorIngresos, refetch: refetchIngresos, crear: crearIngreso } = useIngresos()
-    const { data: ropas } = useRopa()
-  
-    const handleCrearIngreso = async (datos) => {
-      setEnviando(true)
-  
-      try {
-        await crearIngreso(datos)
-      } finally {
-        setEnviando(false)
-      }
+  const {
+    data: ingresos,
+    loading: loadingIngresos,
+    error: errorIngresos,
+    refetch: refetchIngresos,
+    crear: crearIngreso,
+  } = useIngresos()
+
+  const { data: ropas } = useRopa()
+
+  const handleCrearIngreso = async (datos) => {
+    setEnviando(true)
+
+    try {
+      await crearIngreso(datos)
+    } finally {
+      setEnviando(false)
     }
+  }
 
   const handleCrear = async (datos) => {
     setEnviando(true)
@@ -31,16 +39,6 @@ export default function IngresosProveedoresPage() {
       setEnviando(false)
     }
   }
-
-  const opcionesRopaId = (ropas || []).map((ropa) => ({
-    valor: ropa.id,
-    etiqueta: ropa.nombre,
-  }))
-
-  const opcionesProveedorId = (data || []).map((proveedor) => ({
-    valor: proveedor.id,
-    etiqueta: proveedor.nombre,
-  }))
 
   return (
     <div>
@@ -66,16 +64,10 @@ export default function IngresosProveedoresPage() {
         onRefetch={refetch}
       />
 
-      <Formulario
-        titulo="Crear Ingreso de Ropa"
-        campos={[
-          { campo: 'fecha', etiqueta: 'Fecha: ', tipo: 'date' },
-          { campo: 'ropaId', etiqueta: 'Ropa: ', tipo: 'select', opciones: opcionesRopaId },
-          { campo: 'proveedorId', etiqueta: 'Proveedor: ', tipo: 'select', opciones: opcionesProveedorId },
-          { campo: 'cantidad', etiqueta: 'Cantidad: ', tipo: 'number' },
-        ]}
+      <FormularioIngreso
+        ropas={ropas}
+        proveedores={data}
         onSubmit={handleCrearIngreso}
-        submitLabel="Crear Ingreso"
         enviando={enviando}
       />
 
@@ -88,6 +80,8 @@ export default function IngresosProveedoresPage() {
           { campo: 'ropa', etiqueta: 'Ropa: ' },
           { campo: 'proveedor', etiqueta: 'Proveedor: ' },
           { campo: 'cantidad', etiqueta: 'Cantidad: ' },
+          { campo: 'vencimiento', etiqueta: 'Vencimiento: ' },
+          { campo: 'garantia', etiqueta: 'Garantía: ' },
         ]}
         loading={loadingIngresos}
         error={errorIngresos}

@@ -34,4 +34,12 @@ class Ropa(Base):
         return {
             "id": self.id,
             "nombre": self.nombre,
+            "tiposAsignados": [
+                {
+                    # "id": asignado.id,
+                    # "tipoRopaId": asignado.tipoRopaId,
+                    "tipo": asignado.tipo.tipo if asignado.tipo is not None else None,
+                }
+                for asignado in (self.asignados or [])
+            ],
         }
