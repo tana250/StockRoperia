@@ -3,10 +3,12 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from .Cruds.crudGenerico import register_api
 from .Cruds.ingresos import IngresosRopaAPI
+from .Cruds.ingresosDisponibles import IngresosDisponiblesAPI
 from .Cruds.personalRopaActiva import PersonalRopaActivaAPI
 from .Cruds.ropaVista import RopaVistaAPI
 from .database import db_session, init_db
 from .Modelos import (
+    Categorias,
     Lotes,
     NumerosRopa,
     Personal,
@@ -14,8 +16,6 @@ from .Modelos import (
     Proveedores,
     Ropa,
     RopaDescontinuada,
-    TiposRopa,
-    TiposRopaAsignados,
 )
 
 def create_app(config=None):
@@ -29,7 +29,7 @@ def create_app(config=None):
     # Modelos sin relaciones: se registran con el CRUD genérico.
     register_api(app, Personal, "personal")
     register_api(app, Proveedores, "proveedores")
-    register_api(app, TiposRopa, "tipos-ropa")
+    register_api(app, Categorias, "categorias")
     register_api(app, Lotes, "lotes")
     register_api(app, NumerosRopa, "numeros-ropa")
     register_api(app, PersonalRopaDesasignada, "personal-ropa-desasignadas")
@@ -37,10 +37,9 @@ def create_app(config=None):
         app,
         Ropa,
         "ropa",
-        load=[selectinload(Ropa.asignados).joinedload(TiposRopaAsignados.tipo)],
+        load=[joinedload(Ropa.categoria)],
     )
     register_api(app, RopaDescontinuada, "ropa-descontinuadas")
-    register_api(app, TiposRopaAsignados, "tipos-ropa-asignados")
 
     # IngresosRopa (modelo con relaciones: Ropa, Proveedores y PersonalRopaActiva).
     app.add_url_rule(
@@ -70,8 +69,15 @@ def create_app(config=None):
 
     # RopaVista (informe de ropa: asignada / desasignada / no asignada).
     app.add_url_rule(
-        "/ropa-vistas/",
+        "/ropa-vista/",
         view_func=RopaVistaAPI.as_view("ropa-vistas"),
+        methods=["GET"],
+    )
+
+    # IngresosDisponibles (ingresos con cantidad disponible).
+    app.add_url_rule(
+        "/ingresos-disponibles/",
+        view_func=IngresosDisponiblesAPI.as_view("ingresos-disponibles"),
         methods=["GET"],
     )
 

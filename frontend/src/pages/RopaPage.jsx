@@ -1,14 +1,18 @@
 import { useState } from 'react'
 import Formulario from '../components/Formulario'
 import ListPage from '../components/ListPage'
+import { useCategorias } from '../hooks/useCategorias'
 import { useRopa } from '../hooks/useRopa'
-import { useTiposRopa } from '../hooks/useTiposRopa'
-import { useTiposRopaAsignados } from '../hooks/useTiposRopaAsignados'
 
 export default function RopaPage() {
   const { data, loading, error, refetch, crear } = useRopa()
-  const { data: tipos , loading: loadingTipoRopa, error: errorTipoRopa, refetch : refetchTiposRopa, crear: crearTipoRopa} = useTiposRopa()
-  const { data: asignados, loading: loadingAsignados, error: errorAsignados, refetch: refetchAsignados, crear: crearAsignado } = useTiposRopaAsignados()
+  const {
+    data: categorias,
+    loading: loadingCategorias,
+    error: errorCategorias,
+    refetch: refetchCategorias,
+    crear: crearCategoria,
+  } = useCategorias()
   const [enviando, setEnviando] = useState(false)
 
   const handleCrear = async (datos) => {
@@ -21,79 +25,56 @@ export default function RopaPage() {
     }
   }
 
-  const handleCrearTipoRopa = async (datos) => {
+  const handleCrearCategoria = async (datos) => {
     setEnviando(true)
 
     try {
-      await crearTipoRopa(datos)
+      await crearCategoria(datos)
     } finally {
       setEnviando(false)
     }
   }
 
-  const handleCrearAsignacion = async (datos) => {
-    setEnviando(true)
-
-    try {
-      await crearAsignado(datos)
-    } finally {
-      setEnviando(false)
-    }
-  }
-
-  const opcionesTipoRopaId = (tipos || []).map((tipo) => ({
-    valor: tipo.id,
-    etiqueta: tipo.tipo,
-  }))
-
-  const opcionesRopaId = (data || []).map((ropa) => ({
-    valor: ropa.id,
-    etiqueta: `${ropa.id} - ${ropa.nombre}`,
+  const opcionesCategoriaId = (categorias || []).map((categoria) => ({
+    valor: categoria.id,
+    etiqueta: categoria.nombre,
   }))
 
   return (
     <div>
-      <Formulario 
-        titulo="Crear Tipo Ropa"
-        campos={[ 
-          {campo: 'tipo', etiqueta: 'Tipo: ', tipo: 'text'}
-        ]}
-        onSubmit={handleCrearTipoRopa}
-        submitLabel="Crear tipo Ropa"
+      <Formulario
+        titulo="Crear Categoría"
+        campos={[{ campo: 'nombre', etiqueta: 'Nombre: ', tipo: 'text' }]}
+        onSubmit={handleCrearCategoria}
+        submitLabel="Crear Categoría"
         enviando={enviando}
       />
 
       <ListPage
-        titulo="Tipo Ropa"
-        items={tipos}
+        titulo="Categorías"
+        items={categorias}
         fields={[
           { campo: 'id', etiqueta: 'ID: ' },
-          { campo: 'tipo', etiqueta: 'Tipo: ' },
+          { campo: 'nombre', etiqueta: 'Nombre: ' },
         ]}
-        loading={loadingTipoRopa}
-        error={errorTipoRopa}
-        onRefetch={refetchTiposRopa}
+        loading={loadingCategorias}
+        error={errorCategorias}
+        onRefetch={refetchCategorias}
       />
-      
 
       <Formulario
         titulo="Crear Ropa"
         campos={[
           { campo: 'nombre', etiqueta: 'Nombre: ', tipo: 'text' },
+          {
+            campo: 'categoriaId',
+            etiqueta: 'Categoría: ',
+            tipo: 'select',
+            opciones: opcionesCategoriaId,
+          },
         ]}
         onSubmit={handleCrear}
         submitLabel="Crear Ropa"
-        enviando={enviando}
-      />
-
-      <Formulario
-        titulo="Asignar Tipo de Ropa"
-        campos={[
-          { campo: 'tipoRopaId', etiqueta: 'Tipo: ', tipo: 'select', opciones: opcionesTipoRopaId },
-          { campo: 'ropaId', etiqueta: 'Ropa: ', tipo: 'select', opciones: opcionesRopaId },
-        ]}
-        onSubmit={handleCrearAsignacion}
-        submitLabel="Asignar Tipo"
         enviando={enviando}
       />
 
@@ -103,7 +84,7 @@ export default function RopaPage() {
         fields={[
           { campo: 'id', etiqueta: 'ID: ' },
           { campo: 'nombre', etiqueta: 'Nombre: ' },
-          { campo: 'tiposAsignados', etiqueta: 'Tipo: '}
+          { campo: 'categoria', etiqueta: 'Categoría: ' },
         ]}
         loading={loading}
         error={error}

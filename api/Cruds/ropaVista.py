@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 
 from ..database import db_session
-from ..Modelos import NumerosRopa, PersonalRopaActiva, PersonalRopaDesasignada
+from ..Modelos import IngresosRopa, NumerosRopa, PersonalRopaActiva, PersonalRopaDesasignada, Ropa
 
 
 class RopaVistaAPI(MethodView):
@@ -21,7 +21,10 @@ class RopaVistaAPI(MethodView):
 
         activas = db_session.scalars(
             select(PersonalRopaActiva).options(
-                joinedload(PersonalRopaActiva.numeroRopa),
+                joinedload(PersonalRopaActiva.numeroRopa)
+                .joinedload(NumerosRopa.ingreso)
+                .joinedload(IngresosRopa.ropa)
+                .joinedload(Ropa.categoria),
                 joinedload(PersonalRopaActiva.personal),
             )
         ).all()
@@ -29,25 +32,49 @@ class RopaVistaAPI(MethodView):
         # Solo las activas que no fueron desasignadas son ropa asignada activa.
         asignada = [item for item in activas if item.id not in idsDesasignadas]
 
-        asignada_json = [item.to_json() for item in asignada]
+        asignada_json = []
+        for item in asignada:
+            data = item.to_json()
+            ropa = (
+                item.numeroRopa.ingreso.ropa
+                if item.numeroRopa is not None and item.numeroRopa.ingreso is not None
+                else None
+            )
+            data["categoria"] = (
+                ropa.categoria.nombre if ropa is not None and ropa.categoria is not None else None
+            )
+            asignada_json.append(data)
 
         idsAsignadas = {item.numeroRopaId for item in asignada}
 
         no_asignada_json = []
 
-        for numero in db_session.scalars(select(NumerosRopa)).all():
+        numeros = db_session.scalars(
+            select(NumerosRopa).options(
+                joinedload(NumerosRopa.ingreso)
+                .joinedload(IngresosRopa.ropa)
+                .joinedload(Ropa.categoria)
+            )
+        ).all()
+
+        for numero in numeros:
             if numero.id in idsAsignadas:
                 continue
 
-            ropa = None
+            ropa_obj = None
             if numero.ingreso is not None and numero.ingreso.ropa is not None:
-                ropa = numero.ingreso.ropa.nombre
+                ropa_obj = numero.ingreso.ropa
 
             no_asignada_json.append({
                 "id": numero.id,
                 "ingresoRopaId": numero.ingresoRopaId,
-                "ropa": ropa,
-                "numeroRopa": numero.id
+                "ropa": ropa_obj.nombre if ropa_obj is not None else None,
+                "categoria": (
+                    ropa_obj.categoria.nombre
+                    if ropa_obj is not None and ropa_obj.categoria is not None
+                    else None
+                ),
+                "numeroRopa": numero.id,
             })
 
         if request.args.get("tipo") == "asignada":

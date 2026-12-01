@@ -86,7 +86,7 @@ export default function FormularioIngreso({ ropas, proveedores, onSubmit, envian
             <option value="">-- Ropa --</option>
             {(ropas || []).map((ropa) => (
               <option key={ropa.id} value={ropa.id}>
-                {ropa.id} - {ropa.nombre}
+                {ropa.id} - {ropa.nombre} - {ropa.categoria}
               </option>
             ))}
           </select>

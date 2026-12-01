@@ -19,13 +19,13 @@ async function apiFetch(path, options = {}) {
 }
 
 const servicios = {
-  tiposRopa: {
-    listar: () => apiFetch('/tipos-ropa/'),
-    obtener: (id) => apiFetch(`/tipos-ropa/${id}`),
-    crear: (datos) => apiFetch('/tipos-ropa/', { method: 'POST', body: JSON.stringify(datos) }),
+  categorias: {
+    listar: () => apiFetch('/categorias/'),
+    obtener: (id) => apiFetch(`/categorias/${id}`),
+    crear: (datos) => apiFetch('/categorias/', { method: 'POST', body: JSON.stringify(datos) }),
     actualizar: (id, datos) =>
-      apiFetch(`/tipos-ropa/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
-    eliminar: (id) => apiFetch(`/tipos-ropa/${id}`, { method: 'DELETE' }),
+      apiFetch(`/categorias/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
+    eliminar: (id) => apiFetch(`/categorias/${id}`, { method: 'DELETE' }),
   },
   ropa: {
     listar: () => apiFetch('/ropa/'),
@@ -35,15 +35,6 @@ const servicios = {
       apiFetch(`/ropa/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
     eliminar: (id) => apiFetch(`/ropa/${id}`, { method: 'DELETE' }),
   },
-  tiposRopaAsignados: {
-    listar: () => apiFetch('/tipos-ropa-asignados/'),
-    obtener: (id) => apiFetch(`/tiposRopaAsignados/${id}`),
-    crear: (datos) =>
-      apiFetch('/tipos-ropa-asignados/', { method: 'POST', body: JSON.stringify(datos) }),
-    actualizar: (id, datos) =>
-      apiFetch(`/tipos-ropa-asignados/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
-    eliminar: (id) => apiFetch(`/tipos-ropa-asignados/${id}`, { method: 'DELETE' }),
-  },
   ingresos: {
     listar: () => apiFetch('/ingresos/'),
     obtener: (id) => apiFetch(`/ingresos/${id}`),
@@ -51,6 +42,9 @@ const servicios = {
     actualizar: (id, datos) =>
       apiFetch(`/ingresos/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
     eliminar: (id) => apiFetch(`/ingresos/${id}`, { method: 'DELETE' }),
+  },
+  ingresosDisponibles: {
+    listar: () => apiFetch('/ingresos-disponibles/'),
   },
   personalRopaActiva: {
     listar: () => apiFetch('/personal-ropa-activas/'),
@@ -95,7 +89,7 @@ const servicios = {
     eliminar: (id) => apiFetch(`/ropa-descontinuadas/${id}`, { method: 'DELETE' }),
   },
   ropaVista: {
-    listar: (tipo) => apiFetch(tipo ? `/ropa-vistas/?tipo=${tipo}` : '/ropa-vistas/'),
+    listar: (tipo) => apiFetch(tipo ? `/ropa-vista/?tipo=${tipo}` : '/ropa-vista/'),
   },
 }
 

@@ -2,20 +2,21 @@ import { useState } from 'react'
 import Formulario from '../components/Formulario'
 import ListPage from '../components/ListPage'
 import { usePersonalRopaActiva } from '../hooks/usePersonalRopaActiva'
-import { useIngresos } from '../hooks/useIngresos'
 import { usePersonal } from '../hooks/usePersonal'
 import { usePersonalRopaDesasignada } from '../hooks/usePersonalRopaDesasignada'
 import { useRopaVista } from '../hooks/useRopaVista'
+import { useIngresosDisponibles } from '../hooks/useIngresosDisponibles'
 
 export default function AsignacionRopaPage() {
-  const { data: asginada, crear } = usePersonalRopaActiva()
+  const { crear } = usePersonalRopaActiva()
   const { crear: crearRopaDesasignada } = usePersonalRopaDesasignada()
-  const { data: ingresos } = useIngresos()
   const { data: personal } = usePersonal()
+  const { data: ingresos } = useIngresosDisponibles()
+  
   const [enviando, setEnviando] = useState(false)
-
+  
   const { data, loading, error, refetch } = useRopaVista()
-
+  
   const asignada = data?.asignada ?? []
   const noAsignada = data?.noAsignada ?? []
 
@@ -41,7 +42,7 @@ export default function AsignacionRopaPage() {
 
   const opcionesIngresoRopaId = (ingresos || []).map((ingreso) => ({
     valor: ingreso.id,
-    etiqueta: `${ingreso.id} - ${ingreso.ropa}`,
+    etiqueta: `${ingreso.ropa} - ${ingreso.categoria} - vencimiento: ${ingreso.vencimiento} - disponible: ${ingreso.cantidadDisponible}`,
   }))
 
   const opcionesPersonalId = (personal || []).map((persona) => ({
@@ -51,12 +52,12 @@ export default function AsignacionRopaPage() {
 
   const opcionesRopaActivaId = (asignada || []).map((ropaActiva) => ({
     valor: ropaActiva.id,
-    etiqueta: `${ropaActiva.ropa} - ${ropaActiva.personal}`,
+    etiqueta: `${ropaActiva.personal} - ${ropaActiva.ropa} - ${ropaActiva.categoria}`,
   }))
 
   const opcionesRopaNoAsignadaId = (noAsignada || []).map((ropaNoAsignada) => ({
     valor: ropaNoAsignada.id,
-    etiqueta: `${ropaNoAsignada.ropa} - ${ropaNoAsignada.numeroRopa}`,
+    etiqueta: `${ropaNoAsignada.numeroRopa} - ${ropaNoAsignada.ropa} - ${ropaNoAsignada.categoria}`,
   }))
 
   return (
@@ -68,6 +69,7 @@ export default function AsignacionRopaPage() {
           { campo: 'id', etiqueta: 'ID: ' },
           { campo: 'personal', etiqueta: 'Personal: ' },
           { campo: 'ropa', etiqueta: 'Ropa: ' },
+          { campo: 'categoria', etiqueta: 'Categoria: ' },
           { campo: 'numeroRopaId', etiqueta: 'Numero de Ropa: '},
           { campo: 'fecha', etiqueta: 'Fecha: ' },
         ]}
@@ -82,6 +84,7 @@ export default function AsignacionRopaPage() {
         fields={[
           { campo: 'id', etiqueta: 'ID: ' },
           { campo: 'ropa', etiqueta: 'Ropa: ' },
+          { campo: 'categoria', etiqueta: 'Categoria: ' },
         ]}
         loading={loading}
         error={error}

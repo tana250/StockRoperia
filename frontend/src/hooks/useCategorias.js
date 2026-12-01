@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import servicios from '../services/api'
 
-export function useTiposRopaAsignados() {
+export function useCategorias() {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -11,7 +11,7 @@ export function useTiposRopaAsignados() {
     setError(null)
 
     try {
-      const response = await servicios.tiposRopaAsignados.listar()
+      const response = await servicios.categorias.listar()
       setData(response)
     } catch (err) {
       setError(err.message)
@@ -25,24 +25,24 @@ export function useTiposRopaAsignados() {
   }, [refetch])
 
   const obtener = async (id) => {
-    const response = await servicios.tiposRopaAsignados.obtener(id)
+    const response = await servicios.categorias.obtener(id)
     return response
   }
 
   const crear = async (datos) => {
-    const response = await servicios.tiposRopaAsignados.crear(datos)
+    const response = await servicios.categorias.crear(datos)
     await refetch()
     return response
   }
 
   const actualizar = async (id, datos) => {
-    const response = await servicios.tiposRopaAsignados.actualizar(id, datos)
+    const response = await servicios.categorias.actualizar(id, datos)
     await refetch()
     return response
   }
 
   const eliminar = async (id) => {
-    await servicios.tiposRopaAsignados.eliminar(id)
+    await servicios.categorias.eliminar(id)
     await refetch()
   }
 

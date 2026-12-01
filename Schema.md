@@ -1,18 +1,10 @@
 # Esquema de la Base de Datos
 
-## tiposRopa
+## categorias
 | Campo    | Tipo       | Descripción        |
 |----------|------------|--------------------|
 | id       | INT        | Clave primaria     |
-| tipo     | VARCHAR(50)| Tipo de ropa       |
-
-
-## tiposRopaAsignados
-| Campo    | Tipo       | Descripción        |
-|----------|------------|--------------------|
-|id|int|PK|
-|tipoRopaId|int|fk -> tiposRopa|
-|ropaId|int|fk -> ropa|
+| nombre   | VARCHAR(50)| Categorias de ropa |
 
 
 ## ropa
@@ -20,6 +12,7 @@
 |---------|------------|--------------------|
 | id      | INT        | Clave primaria     |
 | nombre  | VARCHAR(100)| Nombre de la prenda |
+| categoriaId | INT | Categoria de la prenda | 
 
 ## proveedores
 | Campo | Tipo       | Descripción        |
