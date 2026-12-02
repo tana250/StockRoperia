@@ -5,7 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload, selectinload
 
 from ..database import db_session
-from ..Modelos import PersonalRopaActiva, NumerosRopa
+from ..Modelos import PersonalRopaActiva, NumerosRopa, RopaDescontinuada
 from .crudGenerico import datos_json, respuesta_error
 
 
@@ -55,6 +55,13 @@ class PersonalRopaActivaAPI(MethodView):
 
             if numero is None:
                 raise KeyError("numeroRopaId")
+
+            # No permitir asignar ropa descontinuada.
+            descontinuada = db_session.scalar(
+                select(RopaDescontinuada.id).where(RopaDescontinuada.numeroRopaId == numero.id)
+            )
+            if descontinuada is not None:
+                raise ValueError("No se puede asignar ropa descontinuada")
 
             db_session.add(numero)
             db_session.flush()

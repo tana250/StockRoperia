@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload, selectinload
 
 from ..database import db_session
-from ..Modelos import IngresosRopa, Lotes
+from ..Modelos import IngresosRopa, Lotes, Talles
 from .crudGenerico import datos_json, respuesta_error
 
 
@@ -23,6 +23,7 @@ class IngresosRopaAPI(MethodView):
             .options(
                 joinedload(IngresosRopa.ropa),
                 joinedload(IngresosRopa.lote).joinedload(Lotes.proveedor),
+                joinedload(IngresosRopa.talle),
                 selectinload(IngresosRopa.numeros),
             )
         )
@@ -57,18 +58,34 @@ class IngresosRopaAPI(MethodView):
                 raise KeyError("proveedorId")
             proveedor_id = int(proveedor_id)
 
-            numeros = data.get("numeros")
+            # Formato nuevo: ingresos[] con talles[] anidados.
+            # Compatibilidad: numeros[] plano o formato legado {ropaId,cantidad}.
+            grupos = data.get("ingresos")
+            if grupos is None:
+                numeros = data.get("numeros")
+                if not numeros and data.get("ropaId"):
+                    numeros = [{
+                        "ropaId": data.get("ropaId"),
+                        "cantidad": data.get("cantidad"),
+                        "talleId": data.get("talleId"),
+                        "vencimiento": data.get("vencimiento"),
+                        "garantia": data.get("garantia"),
+                    }]
+                if numeros:
+                    grupos = []
+                    for n in numeros:
+                        grupos.append({
+                            "ropaId": n.get("ropaId"),
+                            "vencimiento": n.get("vencimiento"),
+                            "garantia": n.get("garantia"),
+                            "talles": [{
+                                "talleId": n.get("talleId"),
+                                "cantidad": n.get("cantidad"),
+                            }],
+                        })
 
-            # Compatibilidad con el formato plano anterior
-            # ({ ropaId, cantidad } sueltos).
-            if not numeros and data.get("ropaId"):
-                numeros = [{
-                    "ropaId": data.get("ropaId"),
-                    "cantidad": data.get("cantidad"),
-                }]
-
-            if not numeros:
-                raise ValueError("Debe indicar al menos una ropa (numeros)")
+            if not grupos:
+                raise ValueError("Debe indicar al menos un ingreso")
 
             lote = Lotes.from_json({
                 "fecha": fecha,
@@ -78,26 +95,49 @@ class IngresosRopaAPI(MethodView):
             db_session.add(lote)
             db_session.flush()
 
-            ingresos = []
+            ingresos_creados = []
 
-            for numero in numeros:
-                ropa_id = numero.get("ropaId")
-                cantidad = numero.get("cantidad")
-
+            for grupo in grupos:
+                ropa_id = grupo.get("ropaId")
                 if ropa_id in (None, ""):
                     raise KeyError("ropaId")
-                if cantidad in (None, ""):
-                    raise KeyError("cantidad")
+                ropa_id = int(ropa_id)
 
-                ingreso = IngresosRopa.from_json({
-                    "loteId": lote.id,
-                    "ropaId": int(ropa_id),
-                    "cantidad": int(cantidad),
-                    "vencimiento": numero.get("vencimiento"),
-                    "garantia": numero.get("garantia"),
-                })
-                db_session.add(ingreso)
-                ingresos.append(ingreso)
+                vencimiento = grupo.get("vencimiento")
+                garantia = grupo.get("garantia")
+                talles = grupo.get("talles") or []
+
+                # Compatibilidad: grupo plano sin talles[]
+                if not talles and grupo.get("cantidad") not in (None, ""):
+                    talles = [{
+                        "talleId": grupo.get("talleId"),
+                        "cantidad": grupo.get("cantidad"),
+                    }]
+
+                if not talles:
+                    raise ValueError("Cada ingreso debe tener al menos un talle/cantidad")
+
+                for t in talles:
+                    cantidad = t.get("cantidad")
+                    if cantidad in (None, ""):
+                        raise KeyError("cantidad")
+
+                    talle_id = t.get("talleId")
+                    if talle_id in ("", None):
+                        talle_id = None
+                    else:
+                        talle_id = int(talle_id)
+
+                    ingreso = IngresosRopa.from_json({
+                        "loteId": lote.id,
+                        "ropaId": ropa_id,
+                        "cantidad": int(cantidad),
+                        "talleId": talle_id,
+                        "vencimiento": vencimiento,
+                        "garantia": garantia,
+                    })
+                    db_session.add(ingreso)
+                    ingresos_creados.append(ingreso)
 
             db_session.flush()
 
@@ -107,6 +147,7 @@ class IngresosRopaAPI(MethodView):
                     "id": ingreso.id,
                     "ropaId": ingreso.ropaId,
                     "cantidad": ingreso.cantidad,
+                    "talleId": ingreso.talleId,
                     "vencimiento": (
                         ingreso.vencimiento.isoformat()
                         if ingreso.vencimiento is not None
@@ -116,7 +157,7 @@ class IngresosRopaAPI(MethodView):
                         ingreso.garantia.isoformat() if ingreso.garantia is not None else None
                     ),
                 }
-                for ingreso in ingresos
+                for ingreso in ingresos_creados
             ]
 
             db_session.commit()

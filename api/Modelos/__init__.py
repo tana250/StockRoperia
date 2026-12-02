@@ -9,6 +9,7 @@ from .personalRopaDesasignada import PersonalRopaDesasignada
 from .proveedores import Proveedores
 from .ropa import Ropa
 from .ropaDescontinuada import RopaDescontinuada
+from .talles import Talles
 
 __all__ = [
     "Base",
@@ -22,4 +23,5 @@ __all__ = [
     "PersonalRopaActiva",
     "PersonalRopaDesasignada",
     "RopaDescontinuada",
+    "Talles",
 ]

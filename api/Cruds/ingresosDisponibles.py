@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import joinedload
 
 from ..database import db_session
-from ..Modelos import IngresosRopa, Lotes, NumerosRopa, Ropa
+from ..Modelos import IngresosRopa, Lotes, NumerosRopa, Ropa, Talles
 
 
 class IngresosDisponiblesAPI(MethodView):
@@ -27,6 +27,7 @@ class IngresosDisponiblesAPI(MethodView):
             select(IngresosRopa).options(
                 joinedload(IngresosRopa.ropa).joinedload(Ropa.categoria),
                 joinedload(IngresosRopa.lote).joinedload(Lotes.proveedor),
+                joinedload(IngresosRopa.talle),
             )
         ).all()
 

@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 
 from ..database import db_session
-from ..Modelos import IngresosRopa, NumerosRopa, PersonalRopaActiva, PersonalRopaDesasignada, Ropa
+from ..Modelos import IngresosRopa, NumerosRopa, PersonalRopaActiva, PersonalRopaDesasignada, Ropa, RopaDescontinuada
 
 
 class RopaVistaAPI(MethodView):
@@ -19,12 +19,19 @@ class RopaVistaAPI(MethodView):
 
         idsDesasignadas = {item.personalRopaActivaId for item in desasignadas}
 
+        idsDescontinuadas = set(
+            db_session.scalars(select(RopaDescontinuada.numeroRopaId)).all()
+        )
+
         activas = db_session.scalars(
             select(PersonalRopaActiva).options(
                 joinedload(PersonalRopaActiva.numeroRopa)
                 .joinedload(NumerosRopa.ingreso)
                 .joinedload(IngresosRopa.ropa)
                 .joinedload(Ropa.categoria),
+                joinedload(PersonalRopaActiva.numeroRopa)
+                .joinedload(NumerosRopa.ingreso)
+                .joinedload(IngresosRopa.talle),
                 joinedload(PersonalRopaActiva.personal),
             )
         ).all()
@@ -35,14 +42,29 @@ class RopaVistaAPI(MethodView):
         asignada_json = []
         for item in asignada:
             data = item.to_json()
-            ropa = (
-                item.numeroRopa.ingreso.ropa
-                if item.numeroRopa is not None and item.numeroRopa.ingreso is not None
+            ingreso = (
+                item.numeroRopa.ingreso
+                if item.numeroRopa is not None
                 else None
             )
+            ropa = ingreso.ropa if ingreso is not None else None
             data["categoria"] = (
                 ropa.categoria.nombre if ropa is not None and ropa.categoria is not None else None
             )
+            data["talle"] = (
+                ingreso.talle.talle if ingreso is not None and ingreso.talle is not None else None
+            )
+            data["vencimiento"] = (
+                ingreso.vencimiento.isoformat()
+                if ingreso is not None and ingreso.vencimiento is not None
+                else None
+            )
+            data["garantia"] = (
+                ingreso.garantia.isoformat()
+                if ingreso is not None and ingreso.garantia is not None
+                else None
+            )
+            data["ingresoRopaId"] = ingreso.id if ingreso is not None else None
             asignada_json.append(data)
 
         idsAsignadas = {item.numeroRopaId for item in asignada}
@@ -53,17 +75,17 @@ class RopaVistaAPI(MethodView):
             select(NumerosRopa).options(
                 joinedload(NumerosRopa.ingreso)
                 .joinedload(IngresosRopa.ropa)
-                .joinedload(Ropa.categoria)
+                .joinedload(Ropa.categoria),
+                joinedload(NumerosRopa.ingreso).joinedload(IngresosRopa.talle),
             )
         ).all()
 
         for numero in numeros:
-            if numero.id in idsAsignadas:
+            if numero.id in idsAsignadas or numero.id in idsDescontinuadas:
                 continue
 
-            ropa_obj = None
-            if numero.ingreso is not None and numero.ingreso.ropa is not None:
-                ropa_obj = numero.ingreso.ropa
+            ingreso = numero.ingreso
+            ropa_obj = ingreso.ropa if ingreso is not None else None
 
             no_asignada_json.append({
                 "id": numero.id,
@@ -72,6 +94,17 @@ class RopaVistaAPI(MethodView):
                 "categoria": (
                     ropa_obj.categoria.nombre
                     if ropa_obj is not None and ropa_obj.categoria is not None
+                    else None
+                ),
+                "talle": ingreso.talle.talle if ingreso is not None and ingreso.talle is not None else None,
+                "vencimiento": (
+                    ingreso.vencimiento.isoformat()
+                    if ingreso is not None and ingreso.vencimiento is not None
+                    else None
+                ),
+                "garantia": (
+                    ingreso.garantia.isoformat()
+                    if ingreso is not None and ingreso.garantia is not None
                     else None
                 ),
                 "numeroRopa": numero.id,

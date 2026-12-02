@@ -15,14 +15,16 @@ class IngresosRopa(Base):
     loteId: Mapped[int] = MappedColumn(Integer, ForeignKey("lotes.id"), nullable=False)
     ropaId: Mapped[int] = MappedColumn(Integer, ForeignKey("ropa.id"), nullable=False)
     cantidad: Mapped[int] = MappedColumn(Integer, nullable=False)
+    talleId: Mapped[int | None] = MappedColumn(Integer, ForeignKey("talles.id"), nullable=True)
     vencimiento: Mapped[date | None] = MappedColumn(Date, nullable=True)
     garantia: Mapped[date | None] = MappedColumn(Date, nullable=True)
 
     ropa: Mapped["Ropa"] = relationship(back_populates="ingresos")
     lote: Mapped["Lotes"] = relationship(back_populates="ingresos")
+    talle: Mapped["Talles | None"] = relationship(back_populates="ingresos")
     numeros: Mapped[list["NumerosRopa"]] = relationship(back_populates="ingreso")
 
-    CAMPOS_JSON = ("id", "loteId", "ropaId", "cantidad", "vencimiento", "garantia")
+    CAMPOS_JSON = ("id", "loteId", "ropaId", "cantidad", "talleId", "vencimiento", "garantia")
 
     @classmethod
     def from_json(cls, data: dict) -> "IngresosRopa":
@@ -55,6 +57,8 @@ class IngresosRopa(Base):
             "loteId": self.loteId,
             "ropaId": self.ropaId,
             "cantidad": self.cantidad,
+            "talleId": self.talleId,
+            "talle": self.talle.talle if self.talle is not None else None,
             "vencimiento": self.vencimiento.isoformat() if self.vencimiento is not None else None,
             "garantia": self.garantia.isoformat() if self.garantia is not None else None,
             "ropa": self.ropa.nombre if self.ropa is not None else None,
