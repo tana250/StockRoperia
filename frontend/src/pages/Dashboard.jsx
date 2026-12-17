@@ -10,12 +10,13 @@ export default function Dashboard({ onNavigate }) {
   const personal = useResource(() => api.personal.listar(), [])
   const activas = useResource(() => api.personalRopaActiva.listar(), [])
   const desasignadas = useResource(() => api.personalRopaDesasignada.listar(), [])
+  const tallesPersonal = useResource(() => api.tallesPersonal.listar(), [])
 
-  const loading = ingresos.loading || disponibles.loading || vista.loading || personal.loading || activas.loading || desasignadas.loading
-  const error = ingresos.error || disponibles.error || vista.error || personal.error || activas.error || desasignadas.error
+  const loading = ingresos.loading || disponibles.loading || vista.loading || personal.loading || activas.loading || desasignadas.loading || tallesPersonal.loading
+  const error = ingresos.error || disponibles.error || vista.error || personal.error || activas.error || desasignadas.error || tallesPersonal.error
 
   const refetchAll = () => {
-    ingresos.refetch(); disponibles.refetch(); vista.refetch(); personal.refetch(); activas.refetch(); desasignadas.refetch()
+    ingresos.refetch(); disponibles.refetch(); vista.refetch(); personal.refetch(); activas.refetch(); desasignadas.refetch(); tallesPersonal.refetch()
   }
 
   const stats = useMemo(() => {
@@ -47,6 +48,28 @@ export default function Dashboard({ onNavigate }) {
     return d !== null && d <= 30
   }), [asignadas])
 
+  const tallesResumen = useMemo(() => {
+    const registros = tallesPersonal.data || []
+    const agrupar = (campo) => {
+      const conteo = new Map()
+      registros.forEach((r) => {
+        const talle = r[campo]
+        if (!talle) return
+        conteo.set(talle, (conteo.get(talle) || 0) + 1)
+      })
+      return [...conteo.entries()]
+        .sort((a, b) => a[0].localeCompare(b[0], 'es', { numeric: true }))
+        .map(([talle, personas]) => ({ talle, personas }))
+    }
+    return {
+      calzado: agrupar('talleCalzado'),
+      piernas: agrupar('tallePiernas'),
+      torax: agrupar('talleTorax'),
+    }
+  }, [tallesPersonal.data])
+
+  const hayTalles = ['calzado', 'piernas', 'torax'].some((k) => tallesResumen[k].length > 0)
+
   return (
     <div className="page-grid">
       <ErrorBox error={error} onRetry={refetchAll} />
@@ -58,6 +81,35 @@ export default function Dashboard({ onNavigate }) {
         <StatCard label="Stock por vencer" value={loading ? '…' : stats.porVencerStock.length} detail="En próximos 30 días" tone={stats.porVencerStock.length ? 'warn' : ''} />
         <StatCard label="Stock vencido" value={loading ? '…' : stats.vencidosStock.length} detail="Con vencimiento pasado" tone={stats.vencidosStock.length ? 'danger' : ''} />
       </div>
+
+      <Panel title="Talles del personal" subtitle="Cantidad de personas por talle asignado en cada categoría.">
+        {loading ? <Loading /> : hayTalles ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
+            {[
+              { key: 'calzado', label: 'Calzado' },
+              { key: 'piernas', label: 'Piernas' },
+              { key: 'torax', label: 'Tórax' },
+            ].map((col) => (
+              <div key={col.key}>
+                <div className="section-title">{col.label}</div>
+                {tallesResumen[col.key].length ? (
+                  <div className="alert-list">
+                    {tallesResumen[col.key].map((t) => (
+                      <div className="alert-item" key={t.talle}>
+                        <div>
+                          <div className="alert-item-title">Talle {t.talle}</div>
+                          <div className="alert-item-meta">{t.personas === 1 ? '1 persona' : `${t.personas} personas`}</div>
+                        </div>
+                        <Badge tone="blue">{t.personas}</Badge>
+                      </div>
+                    ))}
+                  </div>
+                ) : <Empty text={`Sin talles de ${col.label.toLowerCase()} asignados.`} />}
+              </div>
+            ))}
+          </div>
+        ) : <Empty text="No hay talles de personal asignados. Cargalos desde Catálogos → Personal → Talles." />}
+      </Panel>
 
       <div className="split">
         <Panel title="Ropa por vencer asignada" subtitle="Prendas asignadas con vencimiento próximo o vencido" actions={<button className="btn btn-sm" onClick={() => onNavigate?.('asignaciones')}>Ver asignaciones</button>} flush>
