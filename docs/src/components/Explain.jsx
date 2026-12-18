@@ -41,7 +41,7 @@ const DEFAULT = (label) => `Botón "${label}". En el sistema real ejecuta una ac
 export function ExplainProvider({ children }) {
   const [info, setInfo] = useState({
     title: 'Modo presentación',
-    text: 'Esta versión no se conecta al backend ni guarda cambios. Hacé clic en cualquier botón para ver para qué sirve. Los datos que ves son ejemplos.',
+    text: 'Esta versión no se conecta a la base de datos; no guarda cambios. Hacé clic en cualquier botón para ver para qué sirve. Los datos que ves son ejemplos.',
   })
 
   const explain = (label) => {
